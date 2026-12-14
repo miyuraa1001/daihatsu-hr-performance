@@ -80,3 +80,55 @@ select option {
   padding: 6px 10px;
   background-color: #ffffff;
 }
+
+/* ======================================================== */
+/* UNIFIED CUSTOM DROPDOWN & DIALOG (CROSS-DEVICE UNIFORM)  */
+/* ======================================================== */
+.dp-native-select-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+.dp-select-open .dp-select-chevron {
+  transform: rotate(180deg);
+  color: #E60012;
+}
+
+@keyframes dpPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dpSheetUp {
+  from {
+    opacity: 0.4;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dp-pop {
+  animation: dpPopIn 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dp-sheet-up {
+  animation: dpSheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

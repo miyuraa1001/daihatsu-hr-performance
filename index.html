@@ -3417,6 +3417,25 @@
     </div>
   </div>
 
+  <!-- MODAL: CUSTOM APP DIALOG (PENGGANTI NATIVE ALERT / CONFIRM) -->
+  <div id="modal-app-dialog" class="fixed inset-0 z-[100] modal-backdrop hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeAppDialog(false)">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-slate-100 text-center relative animate-dp-pop">
+      <div id="app-dialog-icon-wrap" class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-3.5 text-2xl border border-amber-200 shadow-2xs">
+        <i id="app-dialog-icon" class="fa-solid fa-circle-info"></i>
+      </div>
+      <h3 id="app-dialog-title" class="text-base font-extrabold text-slate-900 mb-1.5">Informasi</h3>
+      <p id="app-dialog-message" class="text-xs text-slate-600 mb-5 leading-relaxed whitespace-pre-line">Pesan pemberitahuan</p>
+      <div class="flex gap-2.5">
+        <button type="button" id="app-dialog-btn-cancel" onclick="closeAppDialog(false)" class="hidden flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" id="app-dialog-btn-confirm" onclick="closeAppDialog(true)" class="flex-1 py-2.5 px-5 bg-[#E60012] hover:bg-red-700 text-white font-bold rounded-xl text-xs shadow-md transition cursor-pointer">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none text-xs">
     <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
@@ -3427,6 +3446,7 @@
   <!-- JAVASCRIPT MODULAR ARSITEKTUR BERSIH & TERSTRUKTUR -->
   <!-- ======================================================== -->
   <script src="src/js/api.js"></script>
+  <script src="src/js/ui-components.js"></script>
   <script src="src/js/auth.js"></script>
   <script src="src/js/navigation.js"></script>
   <script src="src/js/dashboard.js"></script>

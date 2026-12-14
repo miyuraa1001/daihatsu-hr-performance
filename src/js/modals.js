@@ -2194,7 +2194,7 @@
 
     function prosesUploadExcelFrontend() {
       if (!isUserAdmin(loggedInUser)) {
-        alert("Akses ditolak: Hanya Administrator HR yang memiliki izin mengunggah data Excel.");
+        showAppAlert("Akses ditolak: Hanya Administrator HR yang memiliki izin mengunggah data Excel.", { type: "error", title: "Akses Ditolak" });
         return;
       }
       const fileInput = document.getElementById('excel-file-input');
@@ -2203,7 +2203,7 @@
       const btn = document.getElementById('btn-submit-upload');
 
       if (!fileInput.files.length) {
-        alert("Silakan pilih berkas Excel (.xlsx / .xls / .csv) terlebih dahulu!");
+        showAppAlert("Silakan pilih berkas Excel (.xlsx / .xls / .csv) terlebih dahulu!", { type: "warning", title: "Berkas Belum Dipilih" });
         return;
       }
 
@@ -2229,7 +2229,7 @@
 
           const rawRows = XLSX.utils.sheet_to_json(targetWorksheet, { header: 1, defval: "" });
           if (rawRows.length <= 1) {
-            alert("Berkas Excel kosong atau hanya berisi baris header.");
+            showAppAlert("Berkas Excel kosong atau hanya berisi baris header.", { type: "warning", title: "Berkas Kosong" });
             btn.disabled = false;
             btn.textContent = "Proses & Simpan";
             return;
@@ -2384,9 +2384,9 @@
 
           if (!parsedObjects.length) {
             if (cleanedRowCount > 0) {
-              alert(`Semua baris (${cleanedRowCount} baris) dalam berkas dibersihkan karena bukan berasal dari 5 Cabang Resmi DSO Lampung (D660, D661, D662, D663, D664 / Lampung A Yani, Lampung S Hatta, Bandarjaya, Kotabumi, Lampung Timur). Tidak ada data yang diunggah.`);
+              showAppAlert(`Semua baris (${cleanedRowCount} baris) dalam berkas dibersihkan karena bukan berasal dari 5 Cabang Resmi DSO Lampung (D660, D661, D662, D663, D664 / Lampung A Yani, Lampung S Hatta, Bandarjaya, Kotabumi, Lampung Timur). Tidak ada data yang diunggah.`, { type: "warning", title: "Data Di Luar Cabang DSO Lampung" });
             } else {
-              alert("Tidak ada baris data valid yang berhasil diekstraksi dari file.");
+              showAppAlert("Tidak ada baris data valid yang berhasil diekstraksi dari file.", { type: "warning", title: "Data Tidak Valid" });
             }
             btn.disabled = false;
             btn.textContent = "Proses & Simpan";
@@ -2593,7 +2593,7 @@
           }
 
         } catch (err) {
-          alert("Gagal memproses file Excel: " + err.message);
+          showAppAlert("Gagal memproses file Excel: " + err.message, { type: "error", title: "Gagal Memproses Berkas" });
           btn.disabled = false;
           btn.textContent = "Proses & Simpan";
         }
@@ -3824,7 +3824,7 @@ pause
       const btn = document.getElementById('btn-submit-add-km');
 
       if (!npkVal || !judulVal || !tglVal) {
-        alert("Harap lengkapi NPK, Judul Materi, dan Tanggal Sesi.");
+        showAppAlert("Harap lengkapi NPK, Judul Materi, dan Tanggal Sesi.", { type: "warning", title: "Data Belum Lengkap" });
         return;
       }
 
@@ -3888,7 +3888,7 @@ pause
         }
 
         if (res && res.success === false) {
-          alert("Peringatan: Data KM tersimpan di memori aplikasi tetapi gagal disinkronkan ke backend: " + (res.message || ""));
+          showAppAlert("Data KM tersimpan di memori aplikasi tetapi gagal disinkronkan ke backend: " + (res.message || ""), { type: "warning", title: "Sinkronisasi Backend Tertunda" });
         } else {
           showToast("Data Knowledge Management berhasil ditambahkan dan disinkronkan!");
         }
@@ -4122,7 +4122,7 @@ pause
       const alasanResign = reasonSelect ? reasonSelect.value : '';
 
       if (!alasanResign) {
-        alert("Harap pilih Alasan PHK / Resign sesuai formulir PPHK standar.");
+        showAppAlert("Harap pilih Alasan PHK / Resign sesuai formulir PPHK standar.", { type: "warning", title: "Alasan Belum Dipilih" });
         return;
       }
 
