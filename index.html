@@ -64,18 +64,18 @@
   <!-- ======================================================== -->
   <!-- 0. SCREEN: LOGIN FORM (TAMPIL JIKA BELUM LOGIN) -->
   <!-- ======================================================== -->
-  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-md w-full p-8 relative">
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="mb-3 flex items-center justify-center">
-          <img src="assets/icons/daihatsu-logo.png" alt="Daihatsu Sahabatku" class="h-14 w-auto object-contain">
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-5 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-[355px] sm:max-w-md p-6 sm:p-8 my-auto relative">
+      <div class="flex flex-col items-center text-center mb-5 sm:mb-6">
+        <div class="mb-2.5 sm:mb-3 flex items-center justify-center">
+          <img src="assets/icons/daihatsu-logo.png" alt="Daihatsu Sahabatku" class="h-12 sm:h-14 w-auto object-contain">
         </div>
-        <h2 class="text-xl font-black text-slate-900 tracking-tight">D-PERFORM</h2>
-        <p class="text-xs font-bold text-[#E60012] tracking-widest uppercase">Daihatsu DSO Lampung</p>
-        <p class="text-xs text-slate-400 mt-1">Portal Data Kinerja Karyawan (Data Acuan PBK)</p>
+        <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">D-PERFORM</h2>
+        <p class="text-[11px] sm:text-xs font-bold text-[#E60012] tracking-widest uppercase">Daihatsu DSO Lampung</p>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Portal Data Kinerja Karyawan (Data Acuan PBK)</p>
       </div>
 
-      <form onsubmit="handleLoginSubmit(event)" class="space-y-4 text-xs">
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5 sm:space-y-4 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">Username (NPK)</label>
           <div class="relative">
@@ -85,7 +85,7 @@
               id="login-username" 
               required 
               placeholder="Masukkan NPK (Contoh: 64600)" 
-              class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 font-medium"
+              class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 font-medium text-[13px] sm:text-xs"
             >
           </div>
         </div>
@@ -99,7 +99,7 @@
               id="login-password" 
               required 
               placeholder="Masukkan password atau DDMMYY" 
-              class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 font-medium tracking-wider"
+              class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 font-medium tracking-wider text-[13px] sm:text-xs"
             >
             <button 
               type="button" 
@@ -110,7 +110,7 @@
               <i id="password-toggle-icon" class="fa-regular fa-eye text-sm"></i>
             </button>
           </div>
-          <span class="text-[10px] text-slate-400 mt-1 block">Gunakan 6 digit tanggal lahir (DDMMYY) untuk Kacab/Karyawan atau password Admin</span>
+          <span class="text-[10.5px] sm:text-[10px] text-slate-400 mt-1 block leading-snug">Gunakan 6 digit tanggal lahir (DDMMYY) untuk Kacab/Karyawan atau password Admin</span>
         </div>
 
         <div class="flex items-center justify-between pt-0.5">
@@ -126,13 +126,13 @@
 
         <div id="login-error-msg" class="hidden text-[11px] font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-100 text-center"></div>
 
-        <button type="submit" id="btn-login" class="w-full py-3 bg-[#E60012] hover:bg-[#99000B] text-white font-black text-xs rounded-xl shadow-lg shadow-red-200 transition flex items-center justify-center gap-2">
+        <button type="submit" id="btn-login" class="w-full py-3 bg-[#E60012] hover:bg-[#99000B] text-white font-black text-xs rounded-xl shadow-lg shadow-red-200 transition flex items-center justify-center gap-2 cursor-pointer">
           <span>Masuk ke Dashboard</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
       </form>
       
-      <div class="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-400">
+      <div class="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-slate-100 text-center text-[10.5px] sm:text-[11px] text-slate-400 leading-relaxed">
         &copy; 2026 PT. Astra International Tbk - Daihatsu Sales Operation. All rights reserved.
       </div>
     </div>
@@ -2122,11 +2122,7 @@
 
       </main>
 
-      <footer class="bg-white border-t border-slate-200 px-4 py-2 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-1">
-        <div class="flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-info text-slate-400"></i>
-          <span>Data terhubung langsung ke Google Sheets DSO Lampung</span>
-        </div>
+      <footer class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-center text-center text-[11px] text-slate-400">
         <span>&copy; 2026 PT. Astra International Tbk - Daihatsu Sales Operation. All rights reserved.</span>
       </footer>
 
