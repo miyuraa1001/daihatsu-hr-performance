@@ -141,10 +141,17 @@ select option {
 /* ======================================================== */
 /* STICKY TABLE HEADERS (VERTICAL + HORIZONTAL CORNER LOCK) */
 /* ======================================================== */
+/* Pastikan stacking context thead selalu DI ATAS tbody agar baris sticky td tidak pernah menutupi header */
+table thead {
+  position: sticky;
+  top: 0;
+  z-index: 35 !important;
+}
+
 table thead th {
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 35 !important;
   background-color: #f1f5f9;
 }
 
@@ -154,7 +161,12 @@ table thead.bg-slate-50 th {
 
 /* Sudut kiri-atas (Kolom Nama yang sticky baik vertical maupun horizontal) */
 table thead th.sticky.left-0 {
-  z-index: 40 !important;
+  z-index: 45 !important;
+}
+
+/* Kolom Nama di dalam tbody selalu di bawah thead (z-10 < z-35) namun di atas sel biasa */
+table tbody td.sticky {
+  z-index: 10 !important;
 }
 
 /* ======================================================== */

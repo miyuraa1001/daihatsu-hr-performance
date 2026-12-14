@@ -4,7 +4,7 @@
  * dan Network-Only untuk endpoint API agar data HR selalu realtime.
  */
 
-const CACHE_NAME = 'd-perform-pwa-v20';
+const CACHE_NAME = 'd-perform-pwa-v21';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
