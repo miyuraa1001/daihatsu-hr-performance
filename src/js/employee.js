@@ -933,9 +933,11 @@
       }
 
       // 5. Filter pencarian teks bebas (NPK, nama, cabang, dsb.)
+      const mkRawIndexMap = new Map(rawRows.map((r, i) => [r, i]));
       if (q) {
         list = list.filter((e, rowIdx) => {
-          const targetIdx = rawRows.indexOf(e) !== -1 ? rawRows.indexOf(e) : rowIdx;
+          const mappedIdx = mkRawIndexMap.get(e);
+          const targetIdx = mappedIdx !== undefined ? mappedIdx : rowIdx;
           return String(e['Personnel no.'] || e.npk || '').toLowerCase().includes(q) || 
             String(e['Last name'] || e.nama || '').toLowerCase().includes(q) ||
             String(e['Job Title'] || e.jabatan || '').toLowerCase().includes(q) ||
@@ -991,7 +993,8 @@
         }
 
         tbody.innerHTML = list.map((row, rowIdx) => {
-          const realIdx = rawRows.indexOf(row);
+          const mappedIdx = mkRawIndexMap.get(row);
+          const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
           const targetIdx = realIdx !== -1 ? realIdx : rowIdx;
 
           const cells = cols.map((col, idx) => {
@@ -1047,7 +1050,8 @@
         }
 
         tbody.innerHTML = list.map((row, rowIdx) => {
-          const realIdx = rawRows.indexOf(row);
+          const mappedIdx = mkRawIndexMap.get(row);
+          const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
           const npk = safeString(row['Personnel no.'] || row['NPK'] || row.npk || '-');
           const nama = row['Last name'] || row['Nama'] || row['Nama Lengkap'] || row.nama || '-';
           const initials = nama.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'K';
@@ -1128,8 +1132,10 @@
 
       const isAdmin = isUserAdmin(loggedInUser);
 
+      const cardIndexMap = new Map(rawRows.map((r, i) => [r, i]));
       container.innerHTML = list.map((row) => {
-        const realIdx = rawRows.indexOf(row);
+        const mappedIdx = cardIndexMap.get(row);
+        const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
         const npk = safeString(row['Personnel no.'] || row['NPK'] || row.npk || '-');
         const nama = row['Last name'] || row['Nama'] || row['Nama Lengkap'] || row.nama || '-';
         const initials = nama.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'K';
@@ -1517,8 +1523,9 @@
     }
     window.quickFilterAbsensi = quickFilterAbsensi;
 
-    function filterAbsensiTable() {
+    function filterAbsensiTable(keepLimit = false) {
       if (!currentDashboardPayload || !currentDashboardPayload.rawTables) return;
+      if (!keepLimit) window._absLogRenderLimit = 100;
       const rawRows = currentDashboardPayload.rawTables.Data_Kehadiran || [];
       const q = (document.getElementById('abs-search-input')?.value || '').toLowerCase().trim();
       const compFilter = document.getElementById('abs-filter-compliance')?.value || 'ALL';
@@ -1830,7 +1837,18 @@
         return;
       }
 
-      tbody.innerHTML = list.map((row, rowIdx) => {
+      const absRawIndexMap = new Map(rawRows.map((r, i) => [r, i]));
+      const currentLimit = window._absLogRenderLimit || 100;
+      const visibleList = list.slice(0, currentLimit);
+      const remainingCount = Math.max(0, list.length - visibleList.length);
+
+      if (document.getElementById('abs-row-count')) {
+        document.getElementById('abs-row-count').textContent = remainingCount > 0
+          ? `Menampilkan ${visibleList.length} dari ${list.length} data absensi (${branchRows.length} total • ${cols.length} kolom)`
+          : `Menampilkan ${list.length} dari ${branchRows.length} data absensi (Log Harian Mentah • ${cols.length} kolom)`;
+      }
+
+      const rowsHtml = visibleList.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
           const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
 
@@ -1857,13 +1875,27 @@
               : getRowCellValue(row, col, SCHEMAS.Data_Kehadiran);
             val = formatColumnCell(col, cellRaw, 'Data_Kehadiran');
           }
-          return `<td class="py-2.5 px-4 whitespace-nowrap ${stickyClass}">${val}</td>`;
+          return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
-        const realIdx = rawRows.indexOf(row);
+        const mappedIdx = absRawIndexMap.get(row);
+        const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
         const actionCell = renderRowActionCell('Data_Kehadiran', realIdx, row);
         return `<tr class="hover:bg-slate-50/80 transition-colors group">${cells}${actionCell}</tr>`;
       }).join('');
+
+      const loadMoreRow = remainingCount > 0 ? `
+        <tr>
+          <td colspan="${cols.length + 1}" class="py-3.5 px-4 text-center bg-slate-50/80 border-t border-slate-200">
+            <button type="button" onclick="window._absLogRenderLimit = (window._absLogRenderLimit || 100) + 100; filterAbsensiTable(true);" class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-300 shadow-2xs transition inline-flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-angles-down text-[#E60012]"></i>
+              <span>Tampilkan 100 Baris Berikutnya (sisa ${remainingCount} baris)</span>
+            </button>
+          </td>
+        </tr>
+      ` : '';
+
+      tbody.innerHTML = rowsHtml + loadMoreRow;
     }
 
     /**
@@ -2463,6 +2495,7 @@
         return;
       }
 
+      const ssRawIndexMap = new Map(rawRows.map((r, i) => [r, i]));
       tbody.innerHTML = list.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
           const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
@@ -2477,7 +2510,8 @@
           return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
-        const realIdx = rawRows.indexOf(row);
+        const mappedIdx = ssRawIndexMap.get(row);
+        const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
         const actionCell = renderRowActionCell('Data_SS', realIdx, row);
         return `<tr class="hover:bg-slate-50 transition-colors group">${cells}${actionCell}</tr>`;
       }).join('');
@@ -2754,6 +2788,7 @@
         return;
       }
 
+      const qccRawIndexMap = new Map(rawRows.map((r, i) => [r, i]));
       tbody.innerHTML = list.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
           const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
@@ -2768,7 +2803,8 @@
           return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
-        const realIdx = rawRows.indexOf(row);
+        const mappedIdx = qccRawIndexMap.get(row);
+        const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
         const actionCell = renderRowActionCell('Data_QCC', realIdx, row);
         return `<tr class="hover:bg-slate-50 transition-colors group">${cells}${actionCell}</tr>`;
       }).join('');
@@ -2863,6 +2899,7 @@
         return;
       }
 
+      const spRawIndexMap = new Map(rawRows.map((r, i) => [r, i]));
       tbody.innerHTML = list.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
           const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
@@ -2881,7 +2918,8 @@
           return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
-        const realIdx = rawRows.indexOf(row);
+        const mappedIdx = spRawIndexMap.get(row);
+        const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
         const actionCell = renderRowActionCell('Data_SP', realIdx, row);
         return `<tr class="hover:bg-slate-50/80 transition-colors group">${cells}${actionCell}</tr>`;
       }).join('');
@@ -2992,6 +3030,7 @@
         return;
       }
 
+      const kmRawIndexMap = new Map(rawRows.map((r, i) => [r, i]));
       tbody.innerHTML = list.map((row, rowIdx) => {
         const rowNpk = safeString(row['NPK'] || row['Personnel no.'] || row['npk']);
         // Pastikan nama otomatis terisi jika NPK tersedia
@@ -3023,7 +3062,8 @@
           return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
-        const realIdx = rawRows.indexOf(row);
+        const mappedIdx = kmRawIndexMap.get(row);
+        const realIdx = mappedIdx !== undefined ? mappedIdx : -1;
         const actionCell = renderRowActionCell('Knowledge_management', realIdx, row);
         return `<tr class="hover:bg-slate-50/80 transition-colors group">${cells}${actionCell}</tr>`;
       }).join('');

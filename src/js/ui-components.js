@@ -541,7 +541,9 @@
   });
 
   // MutationObserver untuk auto-enhance <select> dinamis (Edit Row, Resign Review, dll.)
-  // dan auto-sync perubahan <option> / disabled / hidden
+  // dan auto-sync perubahan <option> / disabled / hidden — dioptimasi agar skip node tabel besar
+  const SKIP_OBSERVER_TAGS = new Set(['TR', 'TD', 'TH', 'TBODY', 'THEAD', 'TFOOT', 'SPAN', 'I', 'SVG', 'PATH', 'CIRCLE', 'P', 'A', 'IMG', 'BR', 'HR', 'OPTION']);
+
   function startObserver() {
     const observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
@@ -551,15 +553,21 @@
             if (activeSelect === m.target && activeTrigger) {
               renderDropdownMenu(m.target, activeTrigger);
             }
+            continue;
           }
-          m.addedNodes.forEach((node) => {
-            if (node.nodeType !== 1) return;
+          // Skip mutasi di dalam TBODY / TABLE yang tidak pernah berisi <select>
+          if (m.target && (m.target.tagName === 'TBODY' || m.target.tagName === 'THEAD' || m.target.tagName === 'TR')) {
+            continue;
+          }
+          for (let i = 0; i < m.addedNodes.length; i++) {
+            const node = m.addedNodes[i];
+            if (node.nodeType !== 1) continue;
             if (node.tagName === 'SELECT') {
               enhanceSelect(node);
-            } else if (node.querySelectorAll) {
+            } else if (!SKIP_OBSERVER_TAGS.has(node.tagName) && node.querySelectorAll) {
               enhanceAllSelects(node);
             }
-          });
+          }
         } else if (m.type === 'attributes' && m.target && m.target.tagName === 'SELECT') {
           syncTrigger(m.target);
         }

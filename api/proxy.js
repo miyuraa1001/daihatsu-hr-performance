@@ -33,7 +33,8 @@ export default async function handler(req, res) {
     for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 26000); // 26 detik timeout per attempt
+        // Timeout 11 detik per percobaan agar retry sempat berjalan sebelum batas timeout serverless Vercel
+        const timeoutId = setTimeout(() => controller.abort(), 11000);
 
         const response = await fetch(APPS_SCRIPT_URL, {
           method: 'POST',

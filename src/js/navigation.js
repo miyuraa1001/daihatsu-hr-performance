@@ -1,7 +1,17 @@
 /**
  * D-PERFORM - Navigation & Layout Controls
- * Sidebar, View Switcher, Filter Dropdowns, and Toast Notifications
+ * Sidebar, View Switcher, Filter Dropdowns, Debounce, and Toast Notifications
  */
+
+    const _debounceTimers = {};
+    function debouncedRun(key, fn, delay = 180) {
+      if (_debounceTimers[key]) clearTimeout(_debounceTimers[key]);
+      _debounceTimers[key] = setTimeout(() => {
+        delete _debounceTimers[key];
+        if (typeof fn === 'function') fn();
+      }, delay);
+    }
+    window.debouncedRun = debouncedRun;
 
     function syncAbsFilterCabang(val) {
       const desktop = document.getElementById('branch-select');
@@ -648,13 +658,18 @@
       }
 
       if (currentDashboardPayload) {
-        if (viewId === 'master-karyawan') filterMasterKaryawanTable();
-        else if (viewId === 'absensi') filterAbsensiTable();
-        else if (viewId === 'ss') filterSSTable();
-        else if (viewId === 'qcc') filterQCCTable();
-        else if (viewId === 'km') {
-          if (typeof renderKMView === 'function') renderKMView(currentDashboardPayload);
-          else filterKMTable();
+        if (typeof renderActiveViewIfNeeded === 'function' && window._dirtyViews && window._dirtyViews.has(viewId)) {
+          renderActiveViewIfNeeded(viewId);
+        } else {
+          if (viewId === 'master-karyawan') filterMasterKaryawanTable();
+          else if (viewId === 'absensi') filterAbsensiTable();
+          else if (viewId === 'ss') filterSSTable();
+          else if (viewId === 'qcc') filterQCCTable();
+          else if (viewId === 'sp') filterSPTable();
+          else if (viewId === 'km') {
+            if (typeof renderKMView === 'function') renderKMView(currentDashboardPayload);
+            else filterKMTable();
+          }
         }
       }
     }

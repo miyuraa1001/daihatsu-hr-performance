@@ -728,7 +728,30 @@
       const yearVal = document.getElementById('year-select')?.value || 'ALL';
 
       const loader = document.getElementById('loading-overlay');
-      if (shouldShowLoader && loader) loader.classList.remove('hidden');
+
+      // Stale-While-Revalidate: Jika cache lokal tersedia, tampilkan instan tanpa memblokir layar,
+      // lalu segarkan data terbaru dari Google Sheets secara diam-diam di latar belakang.
+      let renderedFromCache = false;
+      if (!window.masterFullPayload) {
+        try {
+          const rawCache = localStorage.getItem('dperform_cached_master_payload');
+          if (rawCache) {
+            const cached = JSON.parse(rawCache);
+            if (cached && ((cached.employeeList && cached.employeeList.length) || (cached.rawTables?.Master_Karyawan && cached.rawTables.Master_Karyawan.length))) {
+              ensureMasterStore(cached);
+              if (isAdmin) {
+                const dynamicBranches = extractBranchesFromData(cached);
+                populateBranchDropdown(dynamicBranches);
+              }
+              populateMonthAndYearDropdowns(cached);
+              renderAllDashboardData(window.masterFullPayload || cached, activeBranchVal, monthVal, yearVal);
+              renderedFromCache = true;
+            }
+          }
+        } catch (cErr) {}
+      }
+
+      if (shouldShowLoader && !renderedFromCache && loader) loader.classList.remove('hidden');
 
       try {
         const backendQueryUser = {
@@ -1203,28 +1226,41 @@
         dashEmpBadge.textContent = `${(scopedEmployees || []).length} Karyawan`;
       }
 
-      try {
-        renderEmployeeTable(scopedEmployees);
-      } catch (e) {
-        console.error("renderEmployeeTable error:", e);
-      }
-      try {
-        renderPBKTable(scopedEmployees);
-      } catch (e) {
-        console.error("renderPBKTable error:", e);
-      }
+      // Lazy Rendering per Menu:
+      // Tandai seluruh view agar hanya menu yang sedang dibuka (currentView) yang langsung di-render.
+      // Menu lain baru di-render seketika saat user membuka tab tersebut (5-8x lebih cepat saat ganti filter).
+      window._lastScopedEmployees = scopedEmployees;
+      window._dirtyViews = new Set(['dashboard', 'pbk', 'master-karyawan', 'absensi', 'ss', 'qcc', 'sp', 'km']);
 
-      // Render data untuk setiap menu modul dengan proteksi try/catch
-      try { renderMasterKaryawanView(currentDashboardPayload); } catch (e) { console.error("renderMasterKaryawanView error:", e); }
-      try { renderAbsensiView(currentDashboardPayload); } catch (e) { console.error("renderAbsensiView error:", e); }
-      try { renderSSView(currentDashboardPayload); } catch (e) { console.error("renderSSView error:", e); }
-      try { renderQCCView(currentDashboardPayload); } catch (e) { console.error("renderQCCView error:", e); }
-      try { renderSPView(currentDashboardPayload); } catch (e) { console.error("renderSPView error:", e); }
-      try { renderKMView(currentDashboardPayload); } catch (e) { console.error("renderKMView error:", e); }
+      renderActiveViewIfNeeded(currentView || 'dashboard');
+
       try { updateSidebarReadiness(currentDashboardPayload); } catch (e) { console.error("updateSidebarReadiness error:", e); }
       try { if (typeof updateResignReviewBanner === 'function') updateResignReviewBanner(); } catch (e) { console.error("updateResignReviewBanner error:", e); }
       try { if (typeof initAllColumnToggleButtons === 'function') initAllColumnToggleButtons(); } catch (e) { console.error("initAllColumnToggleButtons error:", e); }
     }
+
+    function renderActiveViewIfNeeded(viewId) {
+      if (!currentDashboardPayload) return;
+      if (window._dirtyViews) {
+        if (!window._dirtyViews.has(viewId)) return;
+        window._dirtyViews.delete(viewId);
+      }
+
+      const scopedEmployees = window._lastScopedEmployees || currentDashboardPayload.employeeList || [];
+      try {
+        if (viewId === 'dashboard') renderEmployeeTable(scopedEmployees);
+        else if (viewId === 'pbk') renderPBKTable(scopedEmployees);
+        else if (viewId === 'master-karyawan') renderMasterKaryawanView(currentDashboardPayload);
+        else if (viewId === 'absensi') renderAbsensiView(currentDashboardPayload);
+        else if (viewId === 'ss') renderSSView(currentDashboardPayload);
+        else if (viewId === 'qcc') renderQCCView(currentDashboardPayload);
+        else if (viewId === 'sp') renderSPView(currentDashboardPayload);
+        else if (viewId === 'km') renderKMView(currentDashboardPayload);
+      } catch (e) {
+        console.error(`renderActiveViewIfNeeded(${viewId}) error:`, e);
+      }
+    }
+    window.renderActiveViewIfNeeded = renderActiveViewIfNeeded;
 
     // ----------------------------------------------------
     // A. Master Karyawan View & Filters

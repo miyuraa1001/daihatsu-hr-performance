@@ -449,7 +449,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <button onclick="openUploadModal('Data_Absensi')" class="flex-1 sm:flex-initial px-3.5 py-1.5 bg-white text-red-600 rounded-xl text-xs font-bold shadow hover:bg-red-50 transition flex items-center justify-center gap-1.5">
+              <button onclick="openUploadModal('Data_Kehadiran')" class="flex-1 sm:flex-initial px-3.5 py-1.5 bg-white text-red-600 rounded-xl text-xs font-bold shadow hover:bg-red-50 transition flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-cloud-arrow-up"></i> Upload Data HR (.xlsx)
               </button>
             </div>
@@ -843,7 +843,7 @@
                 </button>
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="employee-search-input" onkeyup="filterEmployeeTable()" placeholder="Cari nama atau NPK..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
+                  <input type="text" id="employee-search-input" onkeyup="debouncedRun('emp-search', filterEmployeeTable, 180)" placeholder="Cari nama atau NPK..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
                 </div>
               </div>
             </div>
@@ -1231,7 +1231,7 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-3.5">
               <div class="relative w-full sm:w-80">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
-                <input type="text" id="mk-search-input" onkeyup="filterMasterKaryawanTable()" placeholder="Cari NPK, nama karyawan, atau jabatan..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 focus:bg-white transition shadow-2xs font-medium">
+                <input type="text" id="mk-search-input" onkeyup="debouncedRun('mk-search', filterMasterKaryawanTable, 180)" placeholder="Cari NPK, nama karyawan, atau jabatan..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 focus:bg-white transition shadow-2xs font-medium">
               </div>
               <div class="flex items-center gap-2 self-end sm:self-auto flex-wrap">
                 <select id="mk-filter-kontrak" onchange="filterMasterKaryawanTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none cursor-pointer">
@@ -1409,7 +1409,7 @@
                 <!-- Search Input -->
                 <div class="relative w-full sm:w-60">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="abs-search-input" onkeyup="filterAbsensiTable()" placeholder="Cari NPK, nama, atau cabang..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50/90 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 focus:bg-white transition shadow-2xs font-medium">
+                  <input type="text" id="abs-search-input" onkeyup="debouncedRun('abs-search', filterAbsensiTable, 180)" placeholder="Cari NPK, nama, atau cabang..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50/90 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 focus:bg-white transition shadow-2xs font-medium">
                 </div>
 
                 <!-- Dropdowns Grid (2 Columns on mobile, Flex on desktop) -->
@@ -1598,7 +1598,7 @@
               <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="ss-search-input" onkeyup="filterSSTable()" placeholder="Cari NPK, nama, atau tema..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
+                  <input type="text" id="ss-search-input" onkeyup="debouncedRun('ss-search', filterSSTable, 180)" placeholder="Cari NPK, nama, atau tema..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
                 </div>
                 <select id="ss-filter-part" onchange="filterSSTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none cursor-pointer">
                   <option value="ALL">Semua Status Reward</option>
@@ -1726,7 +1726,7 @@
               <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="qcc-search-input" onkeyup="filterQCCTable()" placeholder="Cari nama tim, leader, tema..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
+                  <input type="text" id="qcc-search-input" onkeyup="debouncedRun('qcc-search', filterQCCTable, 180)" placeholder="Cari nama tim, leader, tema..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
                 </div>
                 <select id="qcc-filter-status" onchange="filterQCCTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none cursor-pointer">
                   <option value="ALL">Semua Status</option>
@@ -1846,7 +1846,7 @@
               <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="sp-search-input" onkeyup="filterSPTable()" placeholder="Cari NPK, nama, atau alasan..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
+                  <input type="text" id="sp-search-input" onkeyup="debouncedRun('sp-search', filterSPTable, 180)" placeholder="Cari NPK, nama, atau alasan..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
                 </div>
                 <select id="sp-filter-status" onchange="filterSPTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none cursor-pointer">
                   <option value="ALL">Semua Tingkat Sanksi</option>
@@ -1973,7 +1973,7 @@
               <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                  <input type="text" id="km-search-input" onkeyup="filterKMTable()" placeholder="Cari NPK, nama, atau judul..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
+                  <input type="text" id="km-search-input" onkeyup="debouncedRun('km-search', filterKMTable, 180)" placeholder="Cari NPK, nama, atau judul..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 transition">
                 </div>
                 <select id="km-filter-kategori" onchange="filterKMTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none cursor-pointer">
                   <option value="ALL">Semua Kategori</option>
