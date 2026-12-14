@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>D-PERFORM - Daihatsu HR & Performance Hub</title>
+
+  <!-- PWA Manifest & App Icons -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#E60012">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="D-PERFORM">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -204,6 +215,16 @@
             <i class="fa-solid fa-book-bookmark w-4 text-center"></i>
             <span>Knowledge Management</span>
           </a>
+
+          <!-- PWA Download / Install Aplikasi (Mobile & Desktop) -->
+          <div class="my-2 mx-4 border-t border-slate-100"></div>
+          <button type="button" onclick="handlePWAInstallClick()" id="nav-pwa-install" class="w-full nav-item-inactive flex items-center justify-between gap-2 px-5 py-2.5 text-xs transition-colors text-left cursor-pointer group" title="Download & pasang aplikasi D-PERFORM di Mobile atau Desktop">
+            <span class="flex items-center gap-3 min-w-0">
+              <img src="assets/icons/icon-192.png" alt="D-PERFORM" class="w-4 h-4 object-contain flex-shrink-0 group-hover:scale-110 transition-transform">
+              <span class="truncate font-semibold" id="nav-pwa-label">Download Aplikasi</span>
+            </span>
+            <span id="nav-pwa-badge" class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-red-50 text-[#E60012] border border-red-100 flex-shrink-0">PWA</span>
+          </button>
         </nav>
 
         <!-- Kesiapan Data Kinerja Cabang Sidebar Widget -->
@@ -3306,6 +3327,96 @@
     </div>
   </div>
 
+  <!-- MODAL: DOWNLOAD / INSTALL APLIKASI PWA (MOBILE & DESKTOP) -->
+  <div id="modal-pwa-install" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target === this) closeModal('modal-pwa-install')">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 relative my-auto animate-in fade-in zoom-in-95 duration-200">
+      <button type="button" onclick="closeModal('modal-pwa-install')" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center transition hover:bg-slate-100 cursor-pointer" title="Tutup">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <!-- Header dengan Icon PWA Transparan -->
+      <div class="flex flex-col items-center text-center mb-4">
+        <div class="w-20 h-20 mb-3 flex items-center justify-center">
+          <img src="assets/icons/icon-512.png" alt="D-PERFORM App Icon" class="w-20 h-20 object-contain drop-shadow-md">
+        </div>
+        <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Download Aplikasi D-PERFORM</h3>
+        <p class="text-[11px] text-slate-500 font-medium mt-0.5">Pasang langsung di HP (Android / iOS) maupun Laptop / PC Desktop</p>
+        <div class="mt-2.5">
+          <span id="pwa-install-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+            <i class="fa-solid fa-mobile-screen-button text-slate-500"></i>
+            <span>Siap Dipasang</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Tombol Install Langsung 1-Klik (Muncul saat browser mendukung beforeinstallprompt) -->
+      <button type="button" id="btn-pwa-direct-install" onclick="triggerNativePWAInstall()" class="hidden w-full mb-4 py-3 px-4 bg-[#E60012] hover:bg-[#c5000f] text-white font-extrabold text-xs rounded-2xl shadow-lg shadow-red-200/70 transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+        <i class="fa-solid fa-download"></i>
+        <span>Install Aplikasi Sekarang</span>
+      </button>
+
+      <!-- Tab Pilihan Perangkat: Mobile vs Desktop -->
+      <div class="flex items-center gap-2 mb-3">
+        <button type="button" id="pwa-tab-mobile" onclick="switchPWAPlatformTab('mobile')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-[#E60012] text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-mobile-screen"></i>
+          <span>Mobile (HP)</span>
+        </button>
+        <button type="button" id="pwa-tab-desktop" onclick="switchPWAPlatformTab('desktop')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-desktop"></i>
+          <span>Desktop (PC)</span>
+        </button>
+      </div>
+
+      <!-- Panduan Mobile (Android & iOS) -->
+      <div id="pwa-panel-mobile" class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center gap-2 font-extrabold text-slate-800 text-[11px]">
+            <i class="fa-brands fa-android text-emerald-600 text-sm"></i>
+            <span>Android (Google Chrome / Edge)</span>
+          </div>
+          <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-1 leading-relaxed">
+            <li>Ketuk ikon menu titik tiga (<b>&#8942;</b>) di pojok kanan atas browser.</li>
+            <li>Pilih <b>Install app</b> atau <b>Tambahkan ke layar utama</b>.</li>
+            <li>Ketuk <b>Install</b> &mdash; ikon D-PERFORM langsung muncul di layar HP.</li>
+          </ol>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center gap-2 font-extrabold text-slate-800 text-[11px]">
+            <i class="fa-brands fa-apple text-slate-800 text-sm"></i>
+            <span>iPhone / iPad (Safari)</span>
+          </div>
+          <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-1 leading-relaxed">
+            <li>Ketuk tombol <b>Share</b> (<i class="fa-solid fa-arrow-up-from-bracket text-[10px]"></i>) di bagian bawah Safari.</li>
+            <li>Gulir ke bawah lalu pilih <b>Add to Home Screen / Tambah ke Layar Utama</b>.</li>
+            <li>Ketuk <b>Add / Tambah</b> di pojok kanan atas.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Panduan Desktop (Windows / macOS) -->
+      <div id="pwa-panel-desktop" class="hidden space-y-2.5 text-xs">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center gap-2 font-extrabold text-slate-800 text-[11px]">
+            <i class="fa-brands fa-chrome text-blue-600 text-sm"></i>
+            <span>Windows / macOS (Chrome &amp; Microsoft Edge)</span>
+          </div>
+          <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-1 leading-relaxed">
+            <li>Klik ikon <b>Install</b> (<i class="fa-solid fa-computer text-[10px]"></i> / <i class="fa-solid fa-circle-down text-[10px]"></i>) di sisi kanan address bar atas.</li>
+            <li>Atau buka menu browser (<b>&#8942;</b> / <b>&hellip;</b>) &rarr; <b>Save and Share / Apps</b> &rarr; <b>Install D-PERFORM</b>.</li>
+            <li>Klik <b>Install</b> untuk membuka D-PERFORM sebagai aplikasi desktop mandiri.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end">
+        <button type="button" onclick="closeModal('modal-pwa-install')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none text-xs">
     <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
@@ -3321,6 +3432,7 @@
   <script src="src/js/dashboard.js"></script>
   <script src="src/js/employee.js"></script>
   <script src="src/js/modals.js"></script>
+  <script src="src/js/pwa.js"></script>
   <script src="src/js/main.js"></script>
 </body>
 </html>
