@@ -1,7 +1,7 @@
 {
   "name": "D-PERFORM - Daihatsu HR Performance Dashboard",
   "short_name": "D-PERFORM",
-  "description": "Portal Data Kinerja HR & Karyawan DSO Lampung - PT Astra Daihatsu Motor",
+  "description": "Portal Data Kinerja HR & Karyawan DSO Lampung - PT. Astra International Tbk - Daihatsu Sales Operation",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

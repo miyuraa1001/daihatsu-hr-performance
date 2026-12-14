@@ -2968,7 +2968,7 @@
       }
       if (valDescEl) {
         if (isResign) {
-          valDescEl.textContent = "*Data historis dibekukan sesuai tanggal pengajuan PPHK PT Astra Daihatsu Motor";
+          valDescEl.textContent = "*Data historis dibekukan sesuai tanggal pengajuan PPHK Daihatsu Sales Operation";
         } else {
           valDescEl.textContent = "*Penilaian akhir PBK dinilai langsung oleh Kepala Cabang pada lembar resmi";
         }
@@ -3242,7 +3242,7 @@
         badgeEl.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300";
         badgeEl.textContent = "Master_Karyawan";
         titleEl.textContent = `Form Profil Lengkap Kepegawaian: ${empNama}`;
-        subEl.textContent = `Basis data resmi karyawan terdaftar di sistem PT Astra Daihatsu Motor (NPK: ${empNpk})`;
+        subEl.textContent = `Basis data resmi karyawan terdaftar di sistem PT. Astra International Tbk - Daihatsu Sales Operation (NPK: ${empNpk})`;
 
         const unitOrg = getRowCellValue(emp, 'Name of organizational unit', SCHEMAS.Master_Karyawan) || emp.unit || emp.divisi || '-';
         const rawContract = getRowCellValue(emp, 'Contract', SCHEMAS.Master_Karyawan) || emp['Contract'] || emp.Contract || emp.tipeKontrak || 'Tetap';
@@ -3279,7 +3279,7 @@
                     <span class="text-xs font-bold text-rose-800">Tanggal Efektif: ${tglResign}</span>
                   </div>
                   <span class="text-[10px] font-bold text-rose-700 bg-white px-2.5 py-0.5 rounded-lg border border-rose-200 shadow-2xs">
-                    <i class="fa-solid fa-shield-halved mr-1"></i>SOP PPHK PT Astra Daihatsu Motor
+                    <i class="fa-solid fa-shield-halved mr-1"></i>SOP PPHK Daihatsu Sales Operation
                   </span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-1.5">
