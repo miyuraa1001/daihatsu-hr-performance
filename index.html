@@ -289,8 +289,8 @@
               <i class="fa-solid fa-bars text-lg"></i>
             </button>
             <div class="min-w-0">
-              <h2 id="page-title" class="text-sm sm:text-base md:text-lg font-black text-slate-900 tracking-tight truncate">Dashboard D-PERFORM</h2>
-              <p id="page-subtitle" class="text-[10px] sm:text-xs text-slate-400 font-medium truncate hidden sm:block">Ringkasan Data Karyawan & Performa Cabang</p>
+              <h2 id="page-title" class="text-[15px] sm:text-base md:text-lg font-black text-slate-900 tracking-tight leading-snug">Dashboard D-PERFORM</h2>
+              <p id="page-subtitle" class="text-[11px] sm:text-xs text-slate-400 font-medium leading-snug hidden sm:block">Ringkasan Data Karyawan & Performa Cabang</p>
             </div>
           </div>
 
@@ -384,55 +384,55 @@
           </div>
         </div>
 
-        <!-- Mobile Filter Bar: Dedicated clean row on small screens -->
-        <div class="md:hidden px-3 py-2 bg-slate-50/95 border-t border-slate-200/80 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-          <!-- Dropdown Cabang Mobile -->
-          <div class="flex-1 min-w-[125px] flex items-center bg-white border border-slate-200 rounded-xl px-2 py-1.5 shadow-2xs">
-            <div class="w-5 h-5 rounded-lg bg-red-50 text-red-600 flex items-center justify-center text-[10px] mr-1.5 flex-shrink-0 border border-red-100">
+        <!-- Mobile Filter Bar: Tata letak 2 baris lega agar teks cabang, bulan, & tahun tidak terpotong -->
+        <div class="md:hidden px-3.5 py-2.5 bg-slate-50/95 border-t border-slate-200/80 grid grid-cols-2 gap-2">
+          <!-- Dropdown Cabang Mobile (Full Width) -->
+          <div class="col-span-2 flex items-center bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-2xs">
+            <div class="w-6 h-6 rounded-lg bg-red-50 text-red-600 flex items-center justify-center text-[11px] mr-2 flex-shrink-0 border border-red-100">
               <i class="fa-solid fa-location-dot"></i>
             </div>
-            <div class="flex-1 min-w-0 flex items-center justify-between">
-              <select id="branch-select-mobile" onchange="syncBranchChangeMobile(this.value)" class="w-full text-xs font-black bg-transparent text-slate-800 focus:outline-none cursor-pointer truncate appearance-none pr-1">
+            <div class="flex-1 min-w-0 flex items-center justify-between gap-1.5">
+              <select id="branch-select-mobile" onchange="syncBranchChangeMobile(this.value)" class="w-full text-[13px] font-bold bg-transparent text-slate-800 focus:outline-none cursor-pointer truncate appearance-none pr-1">
               </select>
-              <i class="fa-solid fa-chevron-down text-[8px] text-slate-400 pointer-events-none ml-1 flex-shrink-0"></i>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pointer-events-none flex-shrink-0"></i>
             </div>
           </div>
 
           <!-- Dropdown Bulan Mobile -->
-          <div class="w-24 flex-shrink-0 flex items-center bg-white border border-slate-200 rounded-xl px-2 py-1.5 shadow-2xs">
-            <div class="w-5 h-5 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] mr-1 flex-shrink-0 border border-amber-100">
+          <div class="flex items-center bg-white border border-slate-200 rounded-xl px-2.5 py-2 shadow-2xs min-w-0">
+            <div class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[11px] mr-2 flex-shrink-0 border border-amber-100">
               <i class="fa-regular fa-calendar"></i>
             </div>
-            <div class="flex-1 min-w-0 flex items-center justify-between">
-              <select id="month-select-mobile" onchange="syncMonthChangeMobile(this.value)" class="w-full bg-transparent focus:outline-none cursor-pointer text-xs font-black text-slate-800 appearance-none pr-1 truncate">
-                <option value="ALL" selected>Semua</option>
-                <option value="Januari">Jan</option>
-                <option value="Februari">Feb</option>
-                <option value="Maret">Mar</option>
-                <option value="April">Apr</option>
+            <div class="flex-1 min-w-0 flex items-center justify-between gap-1">
+              <select id="month-select-mobile" onchange="syncMonthChangeMobile(this.value)" class="w-full bg-transparent focus:outline-none cursor-pointer text-[13px] font-bold text-slate-800 appearance-none pr-1 truncate">
+                <option value="ALL" selected>Semua Bulan</option>
+                <option value="Januari">Januari</option>
+                <option value="Februari">Februari</option>
+                <option value="Maret">Maret</option>
+                <option value="April">April</option>
                 <option value="Mei">Mei</option>
-                <option value="Juni">Jun</option>
-                <option value="Juli">Jul</option>
-                <option value="Agustus">Agu</option>
-                <option value="September">Sep</option>
-                <option value="Oktober">Okt</option>
-                <option value="November">Nov</option>
-                <option value="Desember">Des</option>
+                <option value="Juni">Juni</option>
+                <option value="Juli">Juli</option>
+                <option value="Agustus">Agustus</option>
+                <option value="September">September</option>
+                <option value="Oktober">Oktober</option>
+                <option value="November">November</option>
+                <option value="Desember">Desember</option>
               </select>
-              <i class="fa-solid fa-chevron-down text-[8px] text-slate-400 pointer-events-none ml-1 flex-shrink-0"></i>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pointer-events-none flex-shrink-0"></i>
             </div>
           </div>
 
           <!-- Dropdown Tahun Mobile -->
-          <div class="w-20 flex-shrink-0 flex items-center bg-white border border-slate-200 rounded-xl px-2 py-1.5 shadow-2xs">
-            <div class="w-5 h-5 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] mr-1 flex-shrink-0 border border-blue-100">
+          <div class="flex items-center bg-white border border-slate-200 rounded-xl px-2.5 py-2 shadow-2xs min-w-0">
+            <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-[11px] mr-2 flex-shrink-0 border border-blue-100">
               <i class="fa-solid fa-calendar-days"></i>
             </div>
-            <div class="flex-1 min-w-0 flex items-center justify-between">
-              <select id="year-select-mobile" onchange="syncYearChangeMobile(this.value)" class="w-full bg-transparent focus:outline-none cursor-pointer text-xs font-black text-slate-800 appearance-none pr-1 truncate">
-                <option value="ALL" selected>Semua</option>
+            <div class="flex-1 min-w-0 flex items-center justify-between gap-1">
+              <select id="year-select-mobile" onchange="syncYearChangeMobile(this.value)" class="w-full bg-transparent focus:outline-none cursor-pointer text-[13px] font-bold text-slate-800 appearance-none pr-1 truncate">
+                <option value="ALL" selected>Semua Tahun</option>
               </select>
-              <i class="fa-solid fa-chevron-down text-[8px] text-slate-400 pointer-events-none ml-1 flex-shrink-0"></i>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pointer-events-none flex-shrink-0"></i>
             </div>
           </div>
         </div>
@@ -741,7 +741,7 @@
                 <!-- 5 Kategori Sanksi Disiplin (High Contrast Compact) -->
                 <div class="pt-2 border-t border-slate-100">
                   <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Rincian Tingkat Sanksi</span>
-                  <div class="grid grid-cols-5 gap-1.5 text-center">
+                  <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-1.5 text-center">
                     <!-- Teguran -->
                     <div class="bg-blue-50/90 rounded-xl p-1.5 border border-blue-200 shadow-2xs min-w-0 overflow-hidden">
                       <span class="text-[9px] font-bold text-blue-700 block truncate" title="Surat Teguran">Teguran</span>
