@@ -2,6 +2,11 @@ body {
   font-family: 'Inter', sans-serif;
   background-color: #F8FAFC;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+main {
+  overscroll-behavior-y: contain;
 }
 
 .scrollbar-thin::-webkit-scrollbar {

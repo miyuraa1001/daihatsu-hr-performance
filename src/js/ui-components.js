@@ -578,6 +578,176 @@
     installSelectPropertyHooks();
     enhanceAllSelects(document);
     startObserver();
+    initMobilePullToRefresh();
+  }
+
+  // ==========================================================
+  // 3. MOBILE PULL-TO-REFRESH (SWIPE DOWN TO RELOAD: ANDROID & iOS)
+  // ==========================================================
+  function initMobilePullToRefresh() {
+    if (!('ontouchstart' in window || navigator.maxTouchPoints > 0)) return;
+
+    const THRESHOLD = 68;
+    const MAX_PULL = 110;
+
+    let ptrEl = document.getElementById('dp-ptr-indicator');
+    if (!ptrEl) {
+      ptrEl = document.createElement('div');
+      ptrEl.id = 'dp-ptr-indicator';
+      ptrEl.className = 'fixed top-0 left-1/2 -translate-x-1/2 z-[115] pointer-events-none flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg text-xs font-bold text-slate-700 transition-opacity duration-150 opacity-0';
+      ptrEl.style.transform = 'translate(-50%, -60px)';
+      ptrEl.innerHTML = `
+        <span class="w-6 h-6 rounded-full bg-red-50 text-[#E60012] border border-red-100 flex items-center justify-center flex-shrink-0">
+          <i id="dp-ptr-icon" class="fa-solid fa-arrow-down text-[11px] transition-transform duration-150"></i>
+        </span>
+        <span id="dp-ptr-text" class="text-[11px] whitespace-nowrap">Tarik untuk refresh</span>
+      `;
+      document.body.appendChild(ptrEl);
+    }
+
+    const iconEl = ptrEl.querySelector('#dp-ptr-icon');
+    const textEl = ptrEl.querySelector('#dp-ptr-text');
+
+    let startY = 0;
+    let startX = 0;
+    let isTracking = false;
+    let isPulling = false;
+    let currentPull = 0;
+    let isRefreshing = false;
+
+    function hasActiveOverlay() {
+      // Jangan aktifkan PTR jika ada modal, dropdown, atau sidebar mobile yang terbuka
+      const dropdownPortal = document.getElementById('dp-dropdown-portal');
+      if (dropdownPortal && !dropdownPortal.classList.contains('hidden')) return true;
+      const mobileOverlay = document.getElementById('mobile-sidebar-overlay');
+      if (mobileOverlay && !mobileOverlay.classList.contains('hidden')) return true;
+      const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+      if (openModals.length > 0) return true;
+      return false;
+    }
+
+    function isAtScrollTop(targetEl) {
+      const mainEl = document.querySelector('main');
+      if (mainEl && mainEl.scrollTop > 2) return false;
+
+      // Pastikan container scrollable di dalam target (mis. tabel vertical scroll) juga di posisi atas
+      let node = targetEl;
+      while (node && node !== document.body && node !== mainEl) {
+        if (node.scrollHeight > node.clientHeight + 2 && node.scrollTop > 2) {
+          const ovY = window.getComputedStyle(node).overflowY;
+          if (ovY === 'auto' || ovY === 'scroll') return false;
+        }
+        node = node.parentElement;
+      }
+      return true;
+    }
+
+    function resetIndicator() {
+      ptrEl.style.transition = 'transform 0.22s ease, opacity 0.2s ease';
+      ptrEl.style.transform = 'translate(-50%, -60px)';
+      ptrEl.style.opacity = '0';
+      if (iconEl) {
+        iconEl.className = 'fa-solid fa-arrow-down text-[11px] transition-transform duration-150';
+        iconEl.style.transform = 'rotate(0deg)';
+      }
+      if (textEl) textEl.textContent = 'Tarik untuk refresh';
+      currentPull = 0;
+      isPulling = false;
+      isTracking = false;
+    }
+
+    document.addEventListener('touchstart', (e) => {
+      if (isRefreshing || e.touches.length !== 1) return;
+      if (hasActiveOverlay()) return;
+      if (!isAtScrollTop(e.target)) return;
+
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      isTracking = true;
+      isPulling = false;
+      currentPull = 0;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!isTracking || isRefreshing || e.touches.length !== 1) return;
+
+      const dy = e.touches[0].clientY - startY;
+      const dx = e.touches[0].clientX - startX;
+
+      // Jika user sedang menggeser ke atas atau scroll horizontal (mis. tabel), batalkan PTR
+      if (!isPulling) {
+        if (dy <= 8 || Math.abs(dx) > Math.abs(dy) * 0.85) {
+          if (Math.abs(dy) > 10 || Math.abs(dx) > 10) isTracking = false;
+          return;
+        }
+        if (!isAtScrollTop(e.target)) {
+          isTracking = false;
+          return;
+        }
+        isPulling = true;
+      }
+
+      if (dy <= 0) {
+        resetIndicator();
+        return;
+      }
+
+      // Cegah rubber-band scroll iOS saat menarik ke bawah untuk refresh
+      if (e.cancelable) e.preventDefault();
+
+      currentPull = Math.min(MAX_PULL, dy * 0.5);
+      const progress = Math.min(1, currentPull / THRESHOLD);
+
+      ptrEl.style.transition = 'none';
+      ptrEl.style.opacity = String(Math.min(1, progress * 1.25));
+      ptrEl.style.transform = `translate(-50%, ${Math.round(currentPull - 20)}px)`;
+
+      if (currentPull >= THRESHOLD) {
+        if (iconEl) iconEl.style.transform = 'rotate(180deg)';
+        if (textEl) textEl.textContent = 'Lepaskan untuk reload';
+        ptrEl.classList.add('border-red-300', 'text-[#E60012]');
+      } else {
+        if (iconEl) iconEl.style.transform = `rotate(${Math.round(progress * 180)}deg)`;
+        if (textEl) textEl.textContent = 'Tarik untuk refresh';
+        ptrEl.classList.remove('border-red-300', 'text-[#E60012]');
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', () => {
+      if (!isPulling || isRefreshing) {
+        isTracking = false;
+        return;
+      }
+
+      if (currentPull >= THRESHOLD) {
+        isRefreshing = true;
+        ptrEl.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+        ptrEl.style.transform = 'translate(-50%, 18px)';
+        ptrEl.style.opacity = '1';
+        if (iconEl) {
+          iconEl.style.transform = 'none';
+          iconEl.className = 'fa-solid fa-arrows-rotate fa-spin text-[11px]';
+        }
+        if (textEl) textEl.textContent = 'Memuat ulang...';
+
+        // Simpan sesi aktif sementara agar tidak ter-logout saat reload
+        try {
+          if (typeof loggedInUser !== 'undefined' && loggedInUser) {
+            sessionStorage.setItem('dperform_temp_reload_user', JSON.stringify(loggedInUser));
+          }
+        } catch (err) {}
+
+        setTimeout(() => {
+          window.location.reload();
+        }, 280);
+      } else {
+        resetIndicator();
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => {
+      if (!isRefreshing) resetIndicator();
+    }, { passive: true });
   }
 
   if (document.readyState === 'loading') {

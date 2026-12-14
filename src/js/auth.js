@@ -104,6 +104,19 @@
         localStorage.removeItem('dperform_km_cache');
       } catch(e) {}
       try {
+        // Pulihkan sesi sementara dari Pull-to-Refresh mobile agar user tidak ter-logout
+        const tempSession = sessionStorage.getItem('dperform_temp_reload_user');
+        if (tempSession) {
+          sessionStorage.removeItem('dperform_temp_reload_user');
+          const parsedUser = JSON.parse(tempSession);
+          if (parsedUser && (parsedUser.npk || parsedUser.username || parsedUser.nama)) {
+            loggedInUser = parsedUser;
+            initAuthenticatedApp();
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
         const raw = localStorage.getItem(AUTH_STORAGE_KEY);
         if (!raw) return;
         const saved = JSON.parse(raw);
@@ -194,4 +207,4 @@
     window.handleLogout = handleLogout;
     window.executeLogout = executeLogout;
     window.togglePasswordVisibility = togglePasswordVisibility;
-
+
