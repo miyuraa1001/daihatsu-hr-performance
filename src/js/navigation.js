@@ -296,38 +296,39 @@
       populateMonthAndYearDropdowns(data);
     }
 
+    function isStickyNameColumn(colName) {
+      const norm = typeof normalizeHeaderName === 'function'
+        ? normalizeHeaderName(colName)
+        : String(colName || '').toLowerCase().trim();
+      return (
+        norm === 'last name' ||
+        norm === 'nama karyawan' ||
+        norm === 'karyawan' ||
+        norm === 'employee name' ||
+        norm === 'nama' ||
+        norm === 'nama lengkap' ||
+        norm === 'nama tim'
+      );
+    }
+    window.isStickyNameColumn = isStickyNameColumn;
+
     function renderTableHeader(headerRowId, columns, stickyFirst = true, actionLabel = 'Aksi') {
       const tr = document.getElementById(headerRowId);
       if (!tr) return;
 
-      const col1Norm = columns[1] ? (typeof normalizeHeaderName === 'function' ? normalizeHeaderName(columns[1]) : String(columns[1]).toLowerCase().trim()) : '';
-      const col2Norm = columns[2] ? (typeof normalizeHeaderName === 'function' ? normalizeHeaderName(columns[2]) : String(columns[2]).toLowerCase().trim()) : '';
-
-      const isCol1Npk = col1Norm === 'npk' || col1Norm === 'personnel no.' || col1Norm === 'personnel no';
-      const isCol2Name = col2Norm.includes('nama') || col2Norm.includes('name') || col2Norm.includes('karyawan');
-      const hasStickyNpkAndName = isCol1Npk && isCol2Name;
-      const isCol1NameOnly = col1Norm.includes('nama') || col1Norm.includes('name') || col1Norm.includes('karyawan');
-
       tr.innerHTML = columns.map((col, idx) => {
         const isNo = idx === 0 || col === 'No' || col === 'no' || (typeof normalizeHeaderName === 'function' && normalizeHeaderName(col) === 'no');
         const normCol = typeof normalizeHeaderName === 'function' ? normalizeHeaderName(col) : String(col).toLowerCase().trim();
-        
+        const isNameCol = stickyFirst && isStickyNameColumn(col);
+
         let stickyClass = '';
         let widthClass = '';
-        if (stickyFirst && isNo) {
-          stickyClass = 'md:sticky md:left-0 bg-slate-100 md:z-30 md:border-r border-slate-200/80';
+        if (isNameCol) {
+          // Freeze HANYA kolom Nama di left-0 pada Mobile (Android/iOS) & Desktop
+          stickyClass = 'sticky left-0 bg-slate-100 z-30 border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)]';
+          widthClass = 'min-w-[130px] max-w-[155px] sm:min-w-[180px] sm:max-w-[220px] text-left px-3 sm:px-4';
+        } else if (isNo) {
           widthClass = 'w-12 min-w-[48px] max-w-[48px] text-center px-2 sm:px-3';
-        } else if (stickyFirst && hasStickyNpkAndName && idx === 1) {
-          // Di mobile scroll bebas (tanpa freeze), di desktop tetap sticky di left-12
-          stickyClass = 'md:sticky md:left-12 bg-slate-100 md:z-30 md:border-r border-slate-200/80 font-mono';
-          widthClass = 'w-20 min-w-[80px] max-w-[80px] text-left px-3';
-        } else if (stickyFirst && hasStickyNpkAndName && idx === 2) {
-          // Di mobile scroll bebas, di desktop sticky di left-[128px]
-          stickyClass = 'md:sticky md:left-[128px] bg-slate-100 md:z-30 md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]';
-          widthClass = 'min-w-[170px] sm:min-w-[200px] text-left px-3 sm:px-4';
-        } else if (stickyFirst && (isCol1NameOnly || (isCol1Npk && !hasStickyNpkAndName)) && idx === 1) {
-          stickyClass = 'md:sticky md:left-12 bg-slate-100 md:z-30 md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]';
-          widthClass = isCol1NameOnly ? 'min-w-[170px] sm:min-w-[200px] text-left px-3 sm:px-4' : 'w-24 min-w-[96px] text-left px-3';
         }
         
         const isCentered = isNo || normCol.includes('total') || normCol.includes('masuk') || 

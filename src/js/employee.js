@@ -995,13 +995,12 @@
           const targetIdx = realIdx !== -1 ? realIdx : rowIdx;
 
           const cells = cols.map((col, idx) => {
-            const isFirst = idx === 0;
-            const isSecond = idx === 1;
+            const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
             let stickyClass = 'text-slate-600 border-b border-slate-100';
-            if (isFirst) {
-              stickyClass = 'md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-10 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 text-center w-12 min-w-[48px] max-w-[48px] transition-colors';
-            } else if (isSecond) {
-              stickyClass = 'md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-10 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-800 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] min-w-[120px] whitespace-nowrap transition-colors';
+            if (isNameCol) {
+              stickyClass = 'sticky left-0 bg-white group-hover:bg-slate-50 z-20 border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] font-bold text-slate-900 min-w-[130px] max-w-[155px] sm:min-w-[180px] sm:max-w-[220px] transition-colors';
+            } else if (idx === 0) {
+              stickyClass = 'border-b border-slate-100 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px] max-w-[48px]';
             }
 
             if (col === 'No' || normalizeHeaderName(col) === 'no') {
@@ -1030,8 +1029,8 @@
         const thead = document.getElementById('mk-table-header');
         if (thead) {
           thead.innerHTML = `
-            <th class="py-3 px-3 text-center w-12 min-w-[48px] max-w-[48px] md:sticky md:left-0 bg-slate-100 md:z-30 border-b md:border-r border-slate-200/80">No.</th>
-            <th class="py-3 px-3 sm:px-4 text-left md:sticky md:left-12 bg-slate-100 md:z-30 min-w-[190px] sm:min-w-[220px] max-w-[260px] border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]">Nama Karyawan</th>
+            <th class="py-3 px-3 text-center w-12 min-w-[48px] max-w-[48px] bg-slate-100 border-b border-slate-200/80">No.</th>
+            <th class="py-3 px-3 sm:px-4 text-left sticky left-0 bg-slate-100 z-30 min-w-[130px] max-w-[155px] sm:min-w-[190px] sm:max-w-[240px] border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)]">Nama Karyawan</th>
             <th class="py-3 px-4 min-w-[140px] border-b border-slate-200">Jabatan</th>
             <th class="py-3 px-3 text-center min-w-[90px] border-b border-slate-200">Fungsi</th>
             <th class="py-3 px-3 text-center min-w-[90px] border-b border-slate-200">Status</th>
@@ -1088,14 +1087,14 @@
 
           return `
             <tr class="hover:bg-slate-50/80 transition-colors group">
-              <td class="py-2.5 px-3 text-center font-bold text-slate-500 md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-10 w-12 min-w-[48px] max-w-[48px] border-b md:border-r border-slate-200/80 transition-colors">${rowIdx + 1}</td>
-              <td class="py-2.5 px-3 sm:px-4 whitespace-nowrap md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-10 min-w-[190px] sm:min-w-[220px] max-w-[260px] border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] transition-colors">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center border border-slate-200 flex-shrink-0">
+              <td class="py-2.5 px-3 text-center font-bold text-slate-500 bg-white group-hover:bg-slate-50 w-12 min-w-[48px] max-w-[48px] border-b border-slate-100 transition-colors">${rowIdx + 1}</td>
+              <td class="py-2.5 px-3 sm:px-4 sticky left-0 bg-white group-hover:bg-slate-50 z-20 min-w-[130px] max-w-[155px] sm:min-w-[190px] sm:max-w-[240px] border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] transition-colors">
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                  <div class="hidden sm:flex w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs items-center justify-center border border-slate-200 flex-shrink-0">
                     ${initials}
                   </div>
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-800 text-xs truncate max-w-[140px] sm:max-w-[180px]" title="${nama}">${nama}</div>
+                    <div class="font-bold text-slate-800 text-xs leading-snug" title="${nama}">${nama}</div>
                   </div>
                 </div>
               </td>
@@ -1709,15 +1708,15 @@
 
           return `
             <tr class="hover:bg-slate-50/80 transition-colors group">
-              <td class="py-2.5 px-3 whitespace-nowrap md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px] max-w-[48px] transition-colors">${rowIdx + 1}</td>
-              <td class="py-2.5 px-3 whitespace-nowrap md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 w-20 min-w-[80px] max-w-[80px] transition-colors">${emp.npk}</td>
-              <td class="py-2.5 px-3 sm:px-4 whitespace-nowrap md:sticky md:left-[128px] bg-white group-hover:bg-slate-50 md:z-20 border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] min-w-[170px] sm:min-w-[200px] transition-colors">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-lg bg-red-50 text-red-600 font-black text-[10px] flex items-center justify-center border border-red-100 flex-shrink-0 shadow-2xs">
+              <td class="py-2.5 px-3 whitespace-nowrap bg-white group-hover:bg-slate-50 border-b border-slate-100 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px] max-w-[48px] transition-colors">${rowIdx + 1}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap bg-white group-hover:bg-slate-50 border-b border-slate-100 font-mono font-bold text-slate-700 w-20 min-w-[80px] max-w-[80px] transition-colors">${emp.npk}</td>
+              <td class="py-2.5 px-3 sm:px-4 sticky left-0 bg-white group-hover:bg-slate-50 z-20 border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] min-w-[130px] max-w-[155px] sm:min-w-[190px] sm:max-w-[220px] transition-colors">
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                  <div class="hidden sm:flex w-7 h-7 rounded-lg bg-red-50 text-red-600 font-black text-[10px] items-center justify-center border border-red-100 flex-shrink-0 shadow-2xs">
                     ${avatarInitials}
                   </div>
                   <div class="min-w-0">
-                    <span class="font-bold text-slate-900 block truncate leading-tight text-xs sm:text-sm max-w-[140px] sm:max-w-[180px]" title="${emp.nama}">${emp.nama}</span>
+                    <span class="font-bold text-slate-900 block leading-snug text-xs sm:text-sm" title="${emp.nama}">${emp.nama}</span>
                   </div>
                 </div>
               </td>
@@ -1833,17 +1832,13 @@
 
       tbody.innerHTML = list.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
-          const isFirst = idx === 0;
-          const isSecond = idx === 1;
-          const isThird = idx === 2;
+          const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
 
           let stickyClass = 'text-slate-600 border-b border-slate-100';
-          if (isFirst) {
-            stickyClass = 'md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 text-center w-12 min-w-[48px] max-w-[48px] transition-colors';
-          } else if (isSecond) {
-            stickyClass = 'md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 w-20 min-w-[80px] max-w-[80px] whitespace-nowrap transition-colors';
-          } else if (isThird) {
-            stickyClass = 'md:sticky md:left-[128px] bg-white group-hover:bg-slate-50 md:z-20 border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] min-w-[170px] sm:min-w-[200px] whitespace-nowrap font-semibold text-slate-900 transition-colors';
+          if (isNameCol) {
+            stickyClass = 'sticky left-0 bg-white group-hover:bg-slate-50 z-20 border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] min-w-[130px] max-w-[155px] sm:min-w-[180px] sm:max-w-[220px] font-semibold text-slate-900 transition-colors';
+          } else if (idx === 0) {
+            stickyClass = 'border-b border-slate-100 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px] max-w-[48px]';
           }
 
           if (col === 'No' || normalizeHeaderName(col) === 'no') {
@@ -2470,16 +2465,16 @@
 
       tbody.innerHTML = list.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
-          const isFirst = idx === 0;
-          const stickyClass = isFirst 
-            ? 'md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-10 border-b md:border-r border-slate-200 font-mono font-bold text-slate-700 shadow-sm text-center w-12 min-w-[48px]' 
-            : 'text-slate-600';
+          const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
+          const stickyClass = isNameCol
+            ? 'sticky left-0 bg-white group-hover:bg-slate-50 z-20 border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] font-bold text-slate-900 min-w-[130px] max-w-[155px] sm:min-w-[180px] sm:max-w-[220px] transition-colors'
+            : (idx === 0 ? 'border-b border-slate-100 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px]' : 'text-slate-600 border-b border-slate-100');
           if (col === 'No' || normalizeHeaderName(col) === 'no') {
             return `<td class="py-2.5 px-3 whitespace-nowrap ${stickyClass} text-slate-500 font-bold">${rowIdx + 1}</td>`;
           }
           const rawVal = getRowCellValue(row, col, SCHEMAS.Data_SS);
           const val = formatColumnCell(col, rawVal, 'Data_SS');
-          return `<td class="py-2.5 px-4 whitespace-nowrap ${stickyClass}">${val}</td>`;
+          return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
         const realIdx = rawRows.indexOf(row);
@@ -2761,16 +2756,16 @@
 
       tbody.innerHTML = list.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
-          const isFirst = idx === 0;
-          const stickyClass = isFirst 
-            ? 'md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-10 border-b md:border-r border-slate-200 font-mono font-bold text-slate-700 shadow-sm text-center w-12 min-w-[48px]' 
-            : 'text-slate-600';
+          const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
+          const stickyClass = isNameCol
+            ? 'sticky left-0 bg-white group-hover:bg-slate-50 z-20 border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] font-bold text-slate-900 min-w-[130px] max-w-[155px] sm:min-w-[180px] sm:max-w-[220px] transition-colors'
+            : (idx === 0 ? 'border-b border-slate-100 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px]' : 'text-slate-600 border-b border-slate-100');
           if (col === 'No' || normalizeHeaderName(col) === 'no') {
             return `<td class="py-2.5 px-3 whitespace-nowrap ${stickyClass} text-slate-500 font-bold">${rowIdx + 1}</td>`;
           }
           const rawVal = getRowCellValue(row, col, SCHEMAS.Data_QCC);
           const val = formatColumnCell(col, rawVal, 'Data_QCC');
-          return `<td class="py-2.5 px-4 whitespace-nowrap ${stickyClass}">${val}</td>`;
+          return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
         const realIdx = rawRows.indexOf(row);
@@ -2870,24 +2865,20 @@
 
       tbody.innerHTML = list.map((row, rowIdx) => {
         const cells = cols.map((col, idx) => {
-          const isFirst = idx === 0;
-          const isSecond = idx === 1;
-          const isThird = idx === 2;
+          const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
 
           let stickyClass = 'text-slate-600 border-b border-slate-100';
-          if (isFirst) {
-            stickyClass = 'md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 text-center w-12 min-w-[48px] max-w-[48px] transition-colors';
-          } else if (isSecond) {
-            stickyClass = 'md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 w-20 min-w-[80px] max-w-[80px] whitespace-nowrap transition-colors';
-          } else if (isThird) {
-            stickyClass = 'md:sticky md:left-[128px] bg-white group-hover:bg-slate-50 md:z-20 border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] min-w-[160px] sm:min-w-[190px] whitespace-nowrap font-bold text-slate-800 transition-colors';
+          if (isNameCol) {
+            stickyClass = 'sticky left-0 bg-white group-hover:bg-slate-50 z-20 border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] min-w-[130px] max-w-[155px] sm:min-w-[180px] sm:max-w-[220px] font-bold text-slate-800 transition-colors';
+          } else if (idx === 0) {
+            stickyClass = 'border-b border-slate-100 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px] max-w-[48px]';
           }
 
           if (col === 'No' || normalizeHeaderName(col) === 'no') {
             return `<td class="py-2.5 px-3 whitespace-nowrap ${stickyClass} text-slate-500 font-bold">${rowIdx + 1}</td>`;
           }
           const val = formatColumnCell(col, row[col], 'Data_SP');
-          return `<td class="py-2.5 px-4 whitespace-nowrap ${stickyClass}">${val}</td>`;
+          return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
         const realIdx = rawRows.indexOf(row);
@@ -3010,17 +3001,13 @@
         }
 
         const cells = cols.map((col, idx) => {
-          const isFirst = idx === 0;
-          const isSecond = idx === 1;
-          const isThird = idx === 2;
+          const isNameCol = typeof isStickyNameColumn === 'function' && isStickyNameColumn(col);
 
           let stickyClass = 'text-slate-600 border-b border-slate-100';
-          if (isFirst) {
-            stickyClass = 'md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 text-center w-12 min-w-[48px] max-w-[48px] transition-colors';
-          } else if (isSecond) {
-            stickyClass = 'md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-30 border-b md:border-r border-slate-200/80 font-mono font-bold text-slate-700 w-20 min-w-[80px] max-w-[80px] whitespace-nowrap transition-colors';
-          } else if (isThird) {
-            stickyClass = 'md:sticky md:left-[128px] bg-white group-hover:bg-slate-50 md:z-20 border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] min-w-[160px] sm:min-w-[190px] whitespace-nowrap font-bold text-slate-800 transition-colors';
+          if (isNameCol) {
+            stickyClass = 'sticky left-0 bg-white group-hover:bg-slate-50 z-20 border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] min-w-[130px] max-w-[155px] sm:min-w-[180px] sm:max-w-[220px] font-bold text-slate-800 transition-colors';
+          } else if (idx === 0) {
+            stickyClass = 'border-b border-slate-100 font-mono font-bold text-slate-500 text-center w-12 min-w-[48px] max-w-[48px]';
           }
 
           if (col === 'No' || normalizeHeaderName(col) === 'no') {
@@ -3033,7 +3020,7 @@
             rawCell = (typeof lookupEmployeeName === 'function' ? lookupEmployeeName(rowNpk) : '') || rawCell;
           }
           const val = formatColumnCell(col, rawCell, 'Knowledge_management');
-          return `<td class="py-2.5 px-4 whitespace-nowrap ${stickyClass}">${val}</td>`;
+          return `<td class="py-2.5 px-3 sm:px-4 ${isNameCol ? '' : 'whitespace-nowrap'} ${stickyClass}">${val}</td>`;
         }).join('');
 
         const realIdx = rawRows.indexOf(row);
@@ -3095,10 +3082,10 @@
 
         return `
           <tr class="hover:bg-slate-50/80 transition-colors group">
-            <td class="py-3 px-3 text-center font-mono font-bold text-slate-400 md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-30 w-12 min-w-[48px] max-w-[48px] border-b md:border-r border-slate-200/80 transition-colors">${rowIdx + 1}</td>
-            <td class="py-3 px-3 font-mono font-bold text-slate-600 md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-30 w-20 min-w-[80px] max-w-[80px] border-b md:border-r border-slate-200/80 transition-colors whitespace-nowrap">${npk}</td>
-            <td class="py-3 px-4 font-semibold text-slate-900 md:sticky md:left-[128px] bg-white group-hover:bg-slate-50 md:z-20 min-w-[170px] sm:min-w-[200px] border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] transition-colors whitespace-nowrap">
-              <span class="block truncate max-w-[150px] sm:max-w-[180px]" title="${nama}">${nama}</span>
+            <td class="py-3 px-3 text-center font-mono font-bold text-slate-400 bg-white group-hover:bg-slate-50 w-12 min-w-[48px] max-w-[48px] border-b border-slate-100 transition-colors">${rowIdx + 1}</td>
+            <td class="py-3 px-3 font-mono font-bold text-slate-600 bg-white group-hover:bg-slate-50 w-20 min-w-[80px] max-w-[80px] border-b border-slate-100 transition-colors whitespace-nowrap">${npk}</td>
+            <td class="py-3 px-3 sm:px-4 font-semibold text-slate-900 sticky left-0 bg-white group-hover:bg-slate-50 z-20 min-w-[130px] max-w-[155px] sm:min-w-[190px] sm:max-w-[220px] border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] transition-colors">
+              <span class="block leading-snug" title="${nama}">${nama}</span>
             </td>
             <td class="py-3 px-4 text-slate-500 border-b border-slate-100 whitespace-nowrap">${cabang} (${kodeBA})</td>
             <td class="py-3 px-4 border-b border-slate-100 whitespace-nowrap">
@@ -3166,8 +3153,8 @@
 
         return `
           <tr class="hover:bg-slate-50/80 transition-colors group">
-            <td class="py-3.5 px-3 text-center font-mono font-bold text-slate-400 md:sticky md:left-0 bg-white group-hover:bg-slate-50 md:z-10 w-12 min-w-[48px] max-w-[48px] border-b md:border-r border-slate-200/80 transition-colors">${rowIdx + 1}</td>
-            <td class="py-3.5 px-4 font-semibold text-slate-900 md:sticky md:left-12 bg-white group-hover:bg-slate-50 md:z-10 min-w-[190px] sm:min-w-[220px] border-b md:border-r border-slate-200/80 md:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] transition-colors whitespace-nowrap">
+            <td class="py-3.5 px-3 text-center font-mono font-bold text-slate-400 bg-white group-hover:bg-slate-50 w-12 min-w-[48px] max-w-[48px] border-b border-slate-100 transition-colors">${rowIdx + 1}</td>
+            <td class="py-3.5 px-3 sm:px-4 font-semibold text-slate-900 sticky left-0 bg-white group-hover:bg-slate-50 z-20 min-w-[130px] max-w-[155px] sm:min-w-[190px] sm:max-w-[220px] border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] transition-colors">
               ${emp.nama}
             </td>
             <td class="py-3.5 px-4 text-slate-600 border-b border-slate-100 whitespace-nowrap">${emp.cabang}</td>
