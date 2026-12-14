@@ -67,11 +67,8 @@
   <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-md w-full p-8 relative">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-16 h-16 bg-[#E60012] rounded-2xl flex items-center justify-center p-3 shadow-lg shadow-red-200 mb-3">
-          <svg viewBox="0 0 100 62" class="w-full h-auto fill-white" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 6 L88 6 C88 6 86 28 58 40 C34 50 18 56 18 56 L26 38 L12 38 Z" fill="#FFFFFF"/>
-            <path d="M26 15 L74 15 C70 26 55 34 37 39 L42 24 L26 24 Z" fill="#E60012"/>
-          </svg>
+        <div class="mb-3 flex items-center justify-center">
+          <img src="assets/icons/daihatsu-logo.png" alt="Daihatsu Sahabatku" class="h-14 w-auto object-contain">
         </div>
         <h2 class="text-xl font-black text-slate-900 tracking-tight">D-PERFORM</h2>
         <p class="text-xs font-bold text-[#E60012] tracking-widest uppercase">Daihatsu DSO Lampung</p>
@@ -154,33 +151,21 @@
       
       <!-- Top Branding & Navigation -->
       <div class="flex flex-col h-full overflow-y-auto scrollbar-thin">
-        <div class="p-4 border-b border-slate-100 flex items-start justify-between bg-white">
-          <div class="flex items-center gap-3 w-full">
-            <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center p-1 border border-slate-100 shadow-sm flex-shrink-0 overflow-hidden">
-              <img 
-                src="astra_daihatsu_motor.png" 
-                alt="Daihatsu Logo" 
-                class="w-full h-full object-contain"
-                onerror="this.style.display='none'; document.getElementById('fallback-daihatsu-logo').classList.remove('hidden');"
-              >
-              <div id="fallback-daihatsu-logo" class="hidden w-full h-full flex flex-col items-center justify-between p-0.5">
-                <div class="w-full bg-[#E60012] rounded-md flex items-center justify-center py-1 px-1">
-                  <svg viewBox="0 0 100 62" class="w-full h-auto fill-white" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 6 L88 6 C88 6 86 28 58 40 C34 50 18 56 18 56 L26 38 L12 38 Z" fill="#FFFFFF"/>
-                    <path d="M26 15 L74 15 C70 26 55 34 37 39 L42 24 L26 24 Z" fill="#E60012"/>
-                  </svg>
-                </div>
-                <span class="text-[7px] font-black text-[#E60012] uppercase leading-none">DAIHATSU</span>
-              </div>
-            </div>
-            <div class="min-w-0 flex-1">
-              <span class="text-sm font-black tracking-tight text-[#E60012] leading-none block">DAIHATSU</span>
-              <span class="text-[9px] font-extrabold text-slate-500 uppercase tracking-widest block mt-0.5">DSO LAMPUNG</span>
-              <span class="text-[10px] font-bold text-slate-800 block mt-1">D-PERFORM</span>
+        <div class="px-4 py-3.5 border-b border-slate-100 flex items-start justify-between gap-2 bg-white">
+          <div class="flex flex-col min-w-0 flex-1">
+            <img
+              src="assets/icons/daihatsu-logo.png"
+              alt="Daihatsu Sahabatku"
+              class="h-10 w-auto object-contain object-left self-start"
+            >
+            <div class="flex items-center gap-1.5 mt-1.5">
+              <span class="text-[10px] font-black text-slate-800 tracking-tight">D-PERFORM</span>
+              <span class="text-slate-300 text-[10px]">&bull;</span>
+              <span class="text-[9px] font-extrabold text-[#E60012] uppercase tracking-wider">DSO LAMPUNG</span>
             </div>
           </div>
 
-          <button onclick="closeSidebarMobile()" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus:outline-none">
+          <button onclick="closeSidebarMobile()" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus:outline-none flex-shrink-0">
             <i class="fa-solid fa-xmark text-base"></i>
           </button>
         </div>
@@ -441,10 +426,13 @@
       <!-- MAIN SCROLLABLE CONTENT BODY -->
       <main class="flex-1 overflow-y-auto p-3.5 sm:p-5 scrollbar-thin bg-[#F8FAFC] relative">
         
-        <!-- LOADING SPINNER OVERLAY -->
-        <div id="loading-overlay" class="hidden absolute inset-0 bg-white/70 backdrop-blur-sm z-30 flex flex-col items-center justify-center">
-          <div class="w-10 h-10 border-4 border-slate-200 border-t-[#E60012] rounded-full animate-spin"></div>
-          <p class="text-xs font-bold text-slate-700 mt-3">Mengambil data dari Google Spreadsheet...</p>
+        <!-- LOADING SPINNER OVERLAY (FULL VIEWPORT FIXED) -->
+        <div id="loading-overlay" class="hidden fixed inset-0 bg-white/80 backdrop-blur-md z-[90] flex flex-col items-center justify-center p-6 touch-none select-none">
+          <div class="bg-white/95 border border-slate-200/80 shadow-xl rounded-3xl px-6 py-5 flex flex-col items-center text-center max-w-xs w-full">
+            <div class="w-11 h-11 border-4 border-slate-200 border-t-[#E60012] rounded-full animate-spin"></div>
+            <p class="text-xs font-extrabold text-slate-800 mt-3.5">Mengambil data dari Google Spreadsheet...</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-1">Mohon tunggu sebentar</p>
+          </div>
         </div>
 
         <!-- VIEW: DASHBOARD -->

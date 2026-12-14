@@ -4,7 +4,7 @@
  * dan Network-Only untuk endpoint API agar data HR selalu realtime.
  */
 
-const CACHE_NAME = 'd-perform-pwa-v5';
+const CACHE_NAME = 'd-perform-pwa-v7';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,8 @@ const APP_SHELL_ASSETS = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
-  './assets/icons/favicon-32.png'
+  './assets/icons/favicon-32.png',
+  './assets/icons/daihatsu-logo.png'
 ];
 
 self.addEventListener('install', (event) => {
