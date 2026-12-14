@@ -10,8 +10,8 @@
   function isRunningStandalone() {
     return (
       window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true ||
-      document.referrer.includes('android-app://')
+      window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+      window.navigator.standalone === true
     );
   }
 
