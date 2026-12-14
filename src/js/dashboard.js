@@ -751,7 +751,8 @@
         } catch (cErr) {}
       }
 
-      if (shouldShowLoader && !renderedFromCache && loader) loader.classList.remove('hidden');
+      // Tampilkan indikator sinkronisasi latar belakang yang kecil & non-blocking
+      if (shouldShowLoader && loader) loader.classList.remove('hidden');
 
       try {
         const backendQueryUser = {
