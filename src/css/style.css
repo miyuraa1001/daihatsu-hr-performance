@@ -139,6 +139,25 @@ select option {
 }
 
 /* ======================================================== */
+/* STICKY TABLE HEADERS (VERTICAL + HORIZONTAL CORNER LOCK) */
+/* ======================================================== */
+table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: #f1f5f9;
+}
+
+table thead.bg-slate-50 th {
+  background-color: #f8fafc;
+}
+
+/* Sudut kiri-atas (Kolom Nama yang sticky baik vertical maupun horizontal) */
+table thead th.sticky.left-0 {
+  z-index: 40 !important;
+}
+
+/* ======================================================== */
 /* MOBILE READABILITY & COMFORTABLE TYPOGRAPHY (< 640px)    */
 /* ======================================================== */
 @media (max-width: 639px) {
