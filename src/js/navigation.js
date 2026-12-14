@@ -44,22 +44,26 @@
     }
 
     function syncMonthChangeMobile(val) {
+      window._hasUserChangedPeriod = true;
       const desktop = document.getElementById('month-select');
       if (desktop) desktop.value = val;
       handleFilterChange();
     }
 
     function syncYearChangeMobile(val) {
+      window._hasUserChangedPeriod = true;
       const desktop = document.getElementById('year-select');
       if (desktop) desktop.value = val;
       handleFilterChange();
     }
 
     function handleBranchOrPeriodChange() {
+      window._hasUserChangedPeriod = true;
       handleFilterChange();
     }
 
-    function handleFilterChange() {
+    function handleFilterChange(isManual = true) {
+      if (isManual) window._hasUserChangedPeriod = true;
       const isAdmin = isUserAdmin(loggedInUser);
       const userBranchCode = getUserBranchCode(loggedInUser);
 
@@ -252,23 +256,35 @@
         });
       });
 
-      // D. Fallback jika database belum dimuat / baru inisialisasi awal
-      if (detectedYears.size === 0) {
-        detectedYears.add(String(currentYear));
+      // D. Pastikan tahun berjalan selalu tersedia di daftar opsi
+      detectedYears.add(String(currentYear));
+      if (detectedYears.size <= 1) {
         detectedYears.add(String(currentYear - 1));
       }
 
       // Urutkan tahun terbaru di posisi atas (descending) agar elegan dan mudah disajikan
       const yearList = Array.from(detectedYears).sort((a, b) => b.localeCompare(a));
 
+      // Default saat pertama kali buka aplikasi: Tahun Berjalan & Bulan Berjalan agar ringan
+      const defaultYearStr = String(currentYear);
+      const defaultMonthStr = (typeof INDO_MONTHS !== 'undefined' && INDO_MONTHS[new Date().getMonth()])
+        ? INDO_MONTHS[new Date().getMonth()]
+        : 'ALL';
+      const useCurrentDefault = !window._hasUserChangedPeriod;
+
       ySelects.forEach(sel => {
         const curVal = sel.value || 'ALL';
-        let opts = '<option value="ALL">Semua</option>';
+        const isMobile = sel.id.includes('mobile');
+        let opts = `<option value="ALL">${isMobile ? 'Semua Tahun' : 'Semua'}</option>`;
         yearList.forEach(yr => {
           opts += `<option value="${yr}">${yr}</option>`;
         });
         sel.innerHTML = opts;
-        sel.value = (curVal && (curVal === 'ALL' || yearList.includes(curVal))) ? curVal : 'ALL';
+        if (useCurrentDefault && yearList.includes(defaultYearStr)) {
+          sel.value = defaultYearStr;
+        } else {
+          sel.value = (curVal && (curVal === 'ALL' || yearList.includes(curVal))) ? curVal : defaultYearStr;
+        }
       });
 
       // 2. Daftar 12 Bulan Baku Bahasa Indonesia
@@ -290,15 +306,27 @@
 
       mSelects.forEach(sel => {
         const curVal = sel.value || 'ALL';
-        const isMobile = sel.id.includes('mobile');
         let opts = '';
         months.forEach(m => {
-          const lbl = isMobile && m.val !== 'ALL' ? m.label.substring(0, 3) : m.label;
-          opts += `<option value="${m.val}">${lbl}</option>`;
+          opts += `<option value="${m.val}">${m.label}</option>`;
         });
         sel.innerHTML = opts;
-        sel.value = months.some(m => m.val === curVal) ? curVal : 'ALL';
+        if (useCurrentDefault && months.some(m => m.val === defaultMonthStr)) {
+          sel.value = defaultMonthStr;
+        } else {
+          sel.value = months.some(m => m.val === curVal) ? curVal : defaultMonthStr;
+        }
       });
+
+      // Sinkronkan badge periode aktif di dashboard
+      const badge = document.getElementById('welcome-period-badge');
+      const activeM = document.getElementById('month-select')?.value || defaultMonthStr;
+      const activeY = document.getElementById('year-select')?.value || defaultYearStr;
+      if (badge) {
+        badge.textContent = (activeM === 'ALL' && activeY === 'ALL') ? 'Semua Periode' :
+                            (activeM === 'ALL') ? `Tahun ${activeY}` :
+                            (activeY === 'ALL') ? `Bulan ${activeM}` : `${activeM} ${activeY}`;
+      }
     }
 
     // Fungsi kompatibilitas untuk pemanggil lama

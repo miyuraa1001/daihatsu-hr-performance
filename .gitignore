@@ -1,0 +1,19 @@
+# Google Apps Script (jangan dipublikasikan ke GitHub)
+*.gs
+Code.gs
+kode.gs
+docs/*.gs
+
+# Environment & Secrets
+.env
+.env.*
+.vercel
+
+# Dependencies & Build Artifacts
+node_modules/
+scratch/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.log

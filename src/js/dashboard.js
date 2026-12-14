@@ -768,15 +768,54 @@
           ]
         };
 
-        const res = await callBackendAPI("GET_DASHBOARD", {
-          user: backendQueryUser,
-          branch: queryBranch,
-          period: 'ALL'
-        });
+        let res = null;
+        let usedSplitMode = false;
+
+        // OPSI 2 (SPLIT LOADING): Coba tarik 5 tabel ringan terlebih dahulu (GET_DASHBOARD_LIGHT)
+        // lalu tarik Data_Kehadiran terpisah di latar belakang. Otomatis fallback ke GET_DASHBOARD jika Apps Script lama.
+        if (window._appsScriptSupportsSplit !== false) {
+          const lightRes = await callBackendAPI("GET_DASHBOARD_LIGHT", {
+            user: backendQueryUser,
+            branch: queryBranch,
+            period: 'ALL',
+            year: yearVal,
+            month: monthVal
+          }, 1);
+
+          if (lightRes && lightRes.success && lightRes.data) {
+            res = lightRes;
+            usedSplitMode = true;
+            window._appsScriptSupportsSplit = true;
+          } else {
+            const msg = String(lightRes?.message || '').toLowerCase();
+            if (msg.includes('tidak dikenali') || msg.includes('not found') || msg.includes('unknown')) {
+              window._appsScriptSupportsSplit = false;
+            }
+          }
+        }
+
+        if (!res) {
+          res = await callBackendAPI("GET_DASHBOARD", {
+            user: backendQueryUser,
+            branch: queryBranch,
+            period: 'ALL',
+            year: yearVal,
+            month: monthVal
+          }, 1);
+        }
 
         if (loader) loader.classList.add('hidden');
 
         if (res && res.success && res.data) {
+          // Jika split mode & Data_Kehadiran belum disertakan, pertahankan cache Data_Kehadiran sementara menunggu fetch latar belakang
+          if (usedSplitMode && (!res.data.rawTables?.Data_Kehadiran || res.data.rawTables.Data_Kehadiran.length === 0)) {
+            const prevAbs = window.masterFullPayload?.rawTables?.Data_Kehadiran;
+            if (Array.isArray(prevAbs) && prevAbs.length > 0) {
+              if (!res.data.rawTables) res.data.rawTables = {};
+              res.data.rawTables.Data_Kehadiran = prevAbs;
+            }
+          }
+
           ensureMasterStore(res.data);
 
           const errBanner = document.getElementById('db-connection-error-banner');
@@ -788,7 +827,32 @@
           }
           populateMonthAndYearDropdowns(res.data);
 
-          renderAllDashboardData(window.masterFullPayload || res.data, activeBranchVal, monthVal, yearVal);
+          const currentActiveBranch = isAdmin ? (document.getElementById('branch-select')?.value || 'ALL') : userBranchCode;
+          const currentActiveMonth = document.getElementById('month-select')?.value || monthVal;
+          const currentActiveYear = document.getElementById('year-select')?.value || yearVal;
+
+          renderAllDashboardData(window.masterFullPayload || res.data, currentActiveBranch, currentActiveMonth, currentActiveYear);
+
+          // Split Mode Tahap 2: Tarik Data_Kehadiran secara terpisah di latar belakang
+          if (usedSplitMode) {
+            callBackendAPI("GET_ATTENDANCE", {
+              user: backendQueryUser,
+              branch: queryBranch,
+              year: currentActiveYear,
+              month: currentActiveMonth
+            }, 1).then((attRes) => {
+              if (attRes && attRes.success && Array.isArray(attRes.data)) {
+                if (window.masterFullPayload && window.masterFullPayload.rawTables) {
+                  window.masterFullPayload.rawTables.Data_Kehadiran = attRes.data;
+                  ensureMasterStore(window.masterFullPayload);
+                  const bNow = isAdmin ? (document.getElementById('branch-select')?.value || 'ALL') : userBranchCode;
+                  const mNow = document.getElementById('month-select')?.value || 'ALL';
+                  const yNow = document.getElementById('year-select')?.value || 'ALL';
+                  renderAllDashboardData(window.masterFullPayload, bNow, mNow, yNow);
+                }
+              }
+            }).catch(() => {});
+          }
         } else {
           const rawErrMsg = res?.message || 'Server backend tidak mengembalikan data yang valid.';
           const errMsg = typeof sanitizeErrorMessage === 'function' ? sanitizeErrorMessage(rawErrMsg) : rawErrMsg;

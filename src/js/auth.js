@@ -187,7 +187,9 @@
             if (typeof ensureMasterStore === 'function') ensureMasterStore(cached);
             if (typeof renderAllDashboardData === 'function') {
               const activeBranchVal = isAdmin ? (document.getElementById('branch-select')?.value || 'ALL') : getUserBranchCode(loggedInUser);
-              renderAllDashboardData(cached, activeBranchVal, 'ALL', 'ALL');
+              const activeMonthVal = document.getElementById('month-select')?.value || 'ALL';
+              const activeYearVal = document.getElementById('year-select')?.value || 'ALL';
+              renderAllDashboardData(cached, activeBranchVal, activeMonthVal, activeYearVal);
             }
           }
         }
