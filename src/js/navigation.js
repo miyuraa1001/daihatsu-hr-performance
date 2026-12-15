@@ -722,6 +722,54 @@
     }
 
     // ========================================================
+    // DESKTOP COLLAPSIBLE MINI ICON-RAIL SIDEBAR
+    // ========================================================
+    const SIDEBAR_COLLAPSE_KEY = 'dperform_desktop_sidebar_collapsed';
+
+    function applyDesktopSidebarState(collapsed) {
+      const sidebar = document.getElementById('sidebar');
+      const icon = document.getElementById('icon-toggle-sidebar-desktop');
+      const btn = document.getElementById('btn-toggle-sidebar-desktop');
+      if (!sidebar) return;
+
+      if (collapsed) {
+        sidebar.classList.add('sidebar-collapsed');
+        if (icon) icon.className = 'fa-solid fa-angles-right text-xs transition-transform duration-200';
+        if (btn) btn.title = 'Perlebar Sidebar';
+      } else {
+        sidebar.classList.remove('sidebar-collapsed');
+        if (icon) icon.className = 'fa-solid fa-angles-left text-xs transition-transform duration-200';
+        if (btn) btn.title = 'Ciutkan Sidebar ke Mode Ikon';
+      }
+    }
+
+    function toggleDesktopSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar) return;
+      const nextCollapsed = !sidebar.classList.contains('sidebar-collapsed');
+      applyDesktopSidebarState(nextCollapsed);
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, nextCollapsed ? '1' : '0');
+      } catch (e) {}
+    }
+
+    function initDesktopSidebarState() {
+      try {
+        const saved = localStorage.getItem(SIDEBAR_COLLAPSE_KEY);
+        applyDesktopSidebarState(saved === '1');
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initDesktopSidebarState);
+    } else {
+      initDesktopSidebarState();
+    }
+
+    window.toggleDesktopSidebar = toggleDesktopSidebar;
+    window.applyDesktopSidebarState = applyDesktopSidebarState;
+
+    // ========================================================
     // MODUL INSIGHT TOGGLE SYSTEM (SEMBUNYIKAN / TAMPILKAN INSIGHT)
     // ========================================================
 

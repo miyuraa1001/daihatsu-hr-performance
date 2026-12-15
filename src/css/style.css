@@ -44,6 +44,79 @@ main {
   color: #0F172A;
 }
 
+/* ======================================================== */
+/* DESKTOP COLLAPSIBLE MINI ICON-RAIL SIDEBAR (>= 768px)    */
+/* ======================================================== */
+@media (min-width: 768px) {
+  #sidebar.sidebar-collapsed {
+    width: 74px !important;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-brand-header {
+    padding: 0.75rem 0.5rem;
+    justify-content: center;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-brand-full {
+    display: none !important;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-brand-mini {
+    display: flex !important;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-label {
+    display: none !important;
+  }
+
+  #sidebar.sidebar-collapsed nav a,
+  #sidebar.sidebar-collapsed nav button {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+    gap: 0 !important;
+  }
+
+  #sidebar.sidebar-collapsed nav a i {
+    font-size: 1rem;
+    width: auto;
+  }
+
+  #sidebar.sidebar-collapsed #nav-pwa-install img {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-bottom-wrap {
+    padding: 0.65rem 0.5rem !important;
+  }
+
+  #sidebar.sidebar-collapsed #sidebar-readiness-card {
+    padding: 0.5rem !important;
+    border-radius: 1rem !important;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-readiness-header,
+  #sidebar.sidebar-collapsed .sidebar-readiness-text,
+  #sidebar.sidebar-collapsed .sidebar-readiness-list {
+    display: none !important;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-readiness-ring-row {
+    justify-content: center !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-logout-btn {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+  }
+}
+
 .modal-backdrop {
   background-color: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(4px);

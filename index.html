@@ -147,12 +147,12 @@
     <div id="mobile-sidebar-overlay" onclick="closeSidebarMobile()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden md:hidden transition-opacity duration-300"></div>
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col justify-between flex-shrink-0 z-50 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col justify-between flex-shrink-0 z-50 transform -translate-x-full md:relative md:translate-x-0 transition-all duration-300 ease-in-out shadow-2xl md:shadow-none">
       
       <!-- Top Branding & Navigation -->
-      <div class="flex flex-col h-full overflow-y-auto scrollbar-thin">
-        <div class="px-4 py-3.5 border-b border-slate-100 flex items-start justify-between gap-2 bg-white">
-          <div class="flex flex-col min-w-0 flex-1">
+      <div class="flex flex-col h-full overflow-y-auto overflow-x-hidden scrollbar-thin">
+        <div class="sidebar-brand-header px-4 py-3.5 border-b border-slate-100 flex items-start justify-between gap-2 bg-white">
+          <div class="sidebar-brand-full flex flex-col min-w-0 flex-1">
             <img
               src="assets/icons/daihatsu-logo.png"
               alt="Daihatsu Sahabatku"
@@ -165,6 +165,11 @@
             </div>
           </div>
 
+          <!-- Compact Mini-Rail Logo (tampil hanya saat sidebar desktop collapse) -->
+          <div class="sidebar-brand-mini hidden w-full items-center justify-center py-0.5" title="D-PERFORM — Daihatsu DSO Lampung">
+            <img src="assets/icons/icon-192.png" alt="D-PERFORM" class="w-10 h-10 object-contain">
+          </div>
+
           <button onclick="closeSidebarMobile()" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus:outline-none flex-shrink-0">
             <i class="fa-solid fa-xmark text-base"></i>
           </button>
@@ -172,33 +177,33 @@
 
         <!-- Navigation Links -->
         <nav class="py-3 space-y-0.5">
-          <a href="#" onclick="switchView('dashboard'); closeSidebarMobile();" id="nav-dashboard" class="nav-item-active flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
-            <i class="fa-solid fa-house w-4 text-center"></i>
-            <span>Dashboard</span>
+          <a href="#" onclick="switchView('dashboard'); closeSidebarMobile();" id="nav-dashboard" title="Dashboard" class="nav-item-active flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
+            <i class="fa-solid fa-house w-4 text-center flex-shrink-0"></i>
+            <span class="sidebar-label truncate">Dashboard</span>
           </a>
-          <a href="#" onclick="switchView('master-karyawan'); closeSidebarMobile();" id="nav-master-karyawan" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
-            <i class="fa-solid fa-user-group w-4 text-center"></i>
-            <span>Master Karyawan</span>
+          <a href="#" onclick="switchView('master-karyawan'); closeSidebarMobile();" id="nav-master-karyawan" title="Master Karyawan" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
+            <i class="fa-solid fa-user-group w-4 text-center flex-shrink-0"></i>
+            <span class="sidebar-label truncate">Master Karyawan</span>
           </a>
-          <a href="#" onclick="switchView('absensi'); closeSidebarMobile();" id="nav-absensi" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
-            <i class="fa-solid fa-calendar-check w-4 text-center"></i>
-            <span>Absensi</span>
+          <a href="#" onclick="switchView('absensi'); closeSidebarMobile();" id="nav-absensi" title="Absensi" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
+            <i class="fa-solid fa-calendar-check w-4 text-center flex-shrink-0"></i>
+            <span class="sidebar-label truncate">Absensi</span>
           </a>
-          <a href="#" onclick="switchView('ss'); closeSidebarMobile();" id="nav-ss" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
-            <i class="fa-solid fa-lightbulb w-4 text-center"></i>
-            <span>Suggestion System (SS)</span>
+          <a href="#" onclick="switchView('ss'); closeSidebarMobile();" id="nav-ss" title="Suggestion System (SS)" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
+            <i class="fa-solid fa-lightbulb w-4 text-center flex-shrink-0"></i>
+            <span class="sidebar-label truncate">Suggestion System (SS)</span>
           </a>
-          <a href="#" onclick="switchView('qcc'); closeSidebarMobile();" id="nav-qcc" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
-            <i class="fa-solid fa-users-gear w-4 text-center"></i>
-            <span>QCC</span>
+          <a href="#" onclick="switchView('qcc'); closeSidebarMobile();" id="nav-qcc" title="QCC" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
+            <i class="fa-solid fa-users-gear w-4 text-center flex-shrink-0"></i>
+            <span class="sidebar-label truncate">QCC</span>
           </a>
-          <a href="#" onclick="switchView('sp'); closeSidebarMobile();" id="nav-sp" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
-            <i class="fa-solid fa-shield-halved w-4 text-center"></i>
-            <span>Surat Peringatan (SP)</span>
+          <a href="#" onclick="switchView('sp'); closeSidebarMobile();" id="nav-sp" title="Surat Peringatan (SP)" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
+            <i class="fa-solid fa-shield-halved w-4 text-center flex-shrink-0"></i>
+            <span class="sidebar-label truncate">Surat Peringatan (SP)</span>
           </a>
-          <a href="#" onclick="switchView('km'); closeSidebarMobile();" id="nav-km" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
-            <i class="fa-solid fa-book-bookmark w-4 text-center"></i>
-            <span>Knowledge Management</span>
+          <a href="#" onclick="switchView('km'); closeSidebarMobile();" id="nav-km" title="Knowledge Management" class="nav-item-inactive flex items-center gap-3 px-5 py-2.5 text-xs transition-colors">
+            <i class="fa-solid fa-book-bookmark w-4 text-center flex-shrink-0"></i>
+            <span class="sidebar-label truncate">Knowledge Management</span>
           </a>
 
           <!-- PWA Download / Install Aplikasi (Mobile & Desktop) -->
@@ -206,21 +211,21 @@
           <button type="button" onclick="handlePWAInstallClick()" id="nav-pwa-install" class="w-full nav-item-inactive flex items-center justify-between gap-2 px-5 py-2.5 text-xs transition-colors text-left cursor-pointer group" title="Download & pasang aplikasi D-PERFORM di Mobile atau Desktop">
             <span class="flex items-center gap-3 min-w-0">
               <img src="assets/icons/icon-192.png" alt="D-PERFORM" class="w-4 h-4 object-contain flex-shrink-0 group-hover:scale-110 transition-transform">
-              <span class="truncate font-semibold" id="nav-pwa-label">Download Aplikasi</span>
+              <span class="sidebar-label truncate font-semibold" id="nav-pwa-label">Download Aplikasi</span>
             </span>
-            <span id="nav-pwa-badge" class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-red-50 text-[#E60012] border border-red-100 flex-shrink-0">PWA</span>
+            <span id="nav-pwa-badge" class="sidebar-label px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-red-50 text-[#E60012] border border-red-100 flex-shrink-0">PWA</span>
           </button>
         </nav>
 
         <!-- Kesiapan Data Kinerja Cabang Sidebar Widget -->
-        <div class="p-4 mt-auto">
-          <div class="bg-gradient-to-br from-[#E60012] to-[#99000B] rounded-2xl p-4 text-white shadow-lg relative overflow-hidden cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all group" id="sidebar-readiness-card" onclick="switchView('pbk'); if (typeof closeSidebarMobile === 'function') closeSidebarMobile();">
-            <div class="flex items-center justify-between mb-2">
+        <div class="sidebar-bottom-wrap p-4 mt-auto">
+          <div class="bg-gradient-to-br from-[#E60012] to-[#99000B] rounded-2xl p-4 text-white shadow-lg relative overflow-hidden cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all group" id="sidebar-readiness-card" title="Kesiapan Data Cabang (Klik untuk Rekap PBK)" onclick="switchView('pbk'); if (typeof closeSidebarMobile === 'function') closeSidebarMobile();">
+            <div class="sidebar-readiness-header flex items-center justify-between mb-2">
               <h4 class="text-[10px] font-bold tracking-wider uppercase opacity-90 group-hover:text-amber-200 transition-colors">Kesiapan Data Cabang</h4>
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="sidebar-readiness-dot"></span>
             </div>
             
-            <div class="flex items-center gap-3 my-2">
+            <div class="sidebar-readiness-ring-row flex items-center gap-3 my-2">
               <div class="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
                 <svg class="w-12 h-12 transform -rotate-90" viewBox="0 0 36 36">
                   <path class="text-white/20" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
@@ -230,13 +235,13 @@
                   <span id="sidebar-readiness-pct" class="text-xs font-black">100%</span>
                 </div>
               </div>
-              <div class="min-w-0">
+              <div class="sidebar-readiness-text min-w-0">
                 <p class="text-[11px] font-extrabold leading-tight truncate" id="sidebar-readiness-title">Data Siap Diambil</p>
                 <p class="text-[9px] text-red-100 mt-0.5 truncate" id="sidebar-readiness-status">Database Terhubung</p>
               </div>
             </div>
 
-            <div class="space-y-1.5 pt-2 border-t border-white/20 text-[10px]">
+            <div class="sidebar-readiness-list space-y-1.5 pt-2 border-t border-white/20 text-[10px]">
               <div class="flex items-center justify-between">
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-300 w-3 text-center" id="ready-karyawan-icon"></i> Data Master</span> 
                 <span class="font-bold font-mono" id="ready-karyawan">OK</span>
@@ -253,9 +258,9 @@
           </div>
 
           <!-- Tombol Keluar Sidebar -->
-          <button onclick="openLogoutModal()" class="w-full mt-2.5 flex items-center justify-center gap-2 py-2.5 px-3 bg-[#E60012] hover:bg-[#c5000f] text-white rounded-xl text-xs font-bold transition shadow-sm shadow-red-200/70 active:scale-[0.99] cursor-pointer">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-            <span>Keluar Aplikasi</span>
+          <button onclick="openLogoutModal()" title="Keluar Aplikasi" class="sidebar-logout-btn w-full mt-2.5 flex items-center justify-center gap-2 py-2.5 px-3 bg-[#E60012] hover:bg-[#c5000f] text-white rounded-xl text-xs font-bold transition shadow-sm shadow-red-200/70 active:scale-[0.99] cursor-pointer">
+            <i class="fa-solid fa-arrow-right-from-bracket flex-shrink-0"></i>
+            <span class="sidebar-label">Keluar Aplikasi</span>
           </button>
         </div>
       </div>
@@ -268,10 +273,13 @@
       <header class="bg-white border-b border-slate-200/80 sticky top-0 z-20 shadow-clean">
         <!-- Main Top Bar -->
         <div class="px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
-          <!-- Left: Mobile Menu Toggle & Dynamic Titles -->
+          <!-- Left: Mobile Menu Toggle, Desktop Sidebar Rail Toggle, & Dynamic Titles -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button onclick="openSidebarMobile()" class="md:hidden p-2 -ml-1 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none flex-shrink-0 transition">
               <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <button type="button" id="btn-toggle-sidebar-desktop" onclick="toggleDesktopSidebar()" title="Ciutkan / Perlebar Sidebar" class="hidden md:inline-flex items-center justify-center w-9 h-9 -ml-1 rounded-xl text-slate-500 hover:text-[#E60012] hover:bg-red-50 border border-slate-200/80 hover:border-red-200 bg-white shadow-2xs focus:outline-none flex-shrink-0 transition cursor-pointer">
+              <i id="icon-toggle-sidebar-desktop" class="fa-solid fa-angles-left text-xs transition-transform duration-200"></i>
             </button>
             <div class="min-w-0">
               <h2 id="page-title" class="text-[15px] sm:text-base md:text-lg font-black text-slate-900 tracking-tight leading-snug">Dashboard D-PERFORM</h2>
