@@ -49,20 +49,25 @@ main {
 /* ======================================================== */
 @media (min-width: 768px) {
   #sidebar.sidebar-collapsed {
-    width: 72px !important;
+    width: 64px !important;
   }
 
   #sidebar.sidebar-collapsed .sidebar-brand-header {
     flex-direction: column !important;
-    padding: 0.85rem 0.5rem 0.65rem;
-    gap: 0.6rem;
+    padding: 0.6rem 0.4rem 0.5rem;
+    gap: 0.35rem;
     align-items: center;
     justify-content: center;
   }
 
+  #sidebar.sidebar-collapsed .sidebar-brand-mini img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
   #sidebar.sidebar-collapsed #btn-toggle-sidebar-desktop {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
   }
 
   #sidebar.sidebar-collapsed .sidebar-brand-full {
@@ -83,22 +88,22 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0.75rem 0.5rem;
-    gap: 0.25rem;
+    padding: 0.45rem 0.4rem;
+    gap: 0.15rem;
   }
 
   #sidebar.sidebar-collapsed nav > div.border-t {
-    width: 2rem;
-    margin: 0.35rem auto !important;
+    width: 1.75rem;
+    margin: 0.25rem auto !important;
   }
 
   #sidebar.sidebar-collapsed nav a,
   #sidebar.sidebar-collapsed nav button {
-    width: 44px !important;
-    height: 44px !important;
+    width: 36px !important;
+    height: 36px !important;
     padding: 0 !important;
     margin: 0 auto !important;
-    border-radius: 0.75rem !important;
+    border-radius: 0.625rem !important;
     border-right: none !important;
     justify-content: center !important;
     align-items: center !important;
@@ -112,45 +117,45 @@ main {
   }
 
   #sidebar.sidebar-collapsed nav a i {
-    font-size: 1rem;
+    font-size: 0.875rem;
     width: auto;
   }
 
   #sidebar.sidebar-collapsed #nav-pwa-install img {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   #sidebar.sidebar-collapsed .sidebar-bottom-wrap {
-    padding: 0.75rem 0.5rem !important;
+    padding: 0.45rem 0.4rem 0.65rem !important;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.4rem;
   }
 
   #sidebar.sidebar-collapsed #sidebar-readiness-card {
-    width: 48px !important;
-    height: 48px !important;
-    padding: 0.25rem !important;
-    border-radius: 0.9rem !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0.2rem !important;
+    border-radius: 0.7rem !important;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   #sidebar.sidebar-collapsed #sidebar-readiness-card svg {
-    width: 38px !important;
-    height: 38px !important;
+    width: 30px !important;
+    height: 30px !important;
   }
 
   #sidebar.sidebar-collapsed #sidebar-readiness-card .relative {
-    width: 38px !important;
-    height: 38px !important;
+    width: 30px !important;
+    height: 30px !important;
   }
 
   #sidebar.sidebar-collapsed #sidebar-readiness-pct {
-    font-size: 10px !important;
+    font-size: 9px !important;
   }
 
   #sidebar.sidebar-collapsed .sidebar-readiness-header,
@@ -166,11 +171,12 @@ main {
   }
 
   #sidebar.sidebar-collapsed .sidebar-logout-btn {
-    width: 44px !important;
-    height: 44px !important;
+    width: 36px !important;
+    height: 36px !important;
     margin-top: 0 !important;
     padding: 0 !important;
-    border-radius: 0.75rem !important;
+    border-radius: 0.625rem !important;
+    font-size: 0.85rem !important;
     justify-content: center !important;
     align-items: center !important;
   }
