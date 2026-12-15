@@ -733,17 +733,17 @@
 
     function applyDesktopSidebarState(collapsed) {
       const sidebar = document.getElementById('sidebar');
-      const icon = document.getElementById('icon-toggle-sidebar-desktop');
+      const chevron = document.getElementById('icon-toggle-sidebar-chevron');
       const btn = document.getElementById('btn-toggle-sidebar-desktop');
       if (!sidebar) return;
 
       if (collapsed) {
         sidebar.classList.add('sidebar-collapsed');
-        if (icon) icon.className = 'fa-solid fa-angles-right text-xs transition-transform duration-200';
+        if (chevron) chevron.setAttribute('points', '13 9 16 12 13 15');
         if (btn) btn.title = 'Perlebar Sidebar';
       } else {
         sidebar.classList.remove('sidebar-collapsed');
-        if (icon) icon.className = 'fa-solid fa-angles-left text-xs transition-transform duration-200';
+        if (chevron) chevron.setAttribute('points', '16 15 13 12 16 9');
         if (btn) btn.title = 'Ciutkan Sidebar ke Mode Ikon';
       }
     }

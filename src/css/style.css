@@ -53,10 +53,16 @@ main {
   }
 
   #sidebar.sidebar-collapsed .sidebar-brand-header {
-    padding: 0.65rem 0.5rem;
-    min-height: 61px;
+    flex-direction: column !important;
+    padding: 0.85rem 0.5rem 0.65rem;
+    gap: 0.6rem;
     align-items: center;
     justify-content: center;
+  }
+
+  #sidebar.sidebar-collapsed #btn-toggle-sidebar-desktop {
+    width: 34px;
+    height: 34px;
   }
 
   #sidebar.sidebar-collapsed .sidebar-brand-full {
