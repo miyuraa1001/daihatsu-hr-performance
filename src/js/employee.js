@@ -987,6 +987,7 @@
         renderTableHeader('mk-table-header', cols, true);
 
         const tbody = document.getElementById('mk-table-body');
+        if (!tbody) return;
         if (!list.length) {
           tbody.innerHTML = `<tr><td colspan="${cols.length + 1}" class="text-center py-8 text-slate-400">Tidak ada data master karyawan yang sesuai filter.</td></tr>`;
           return;
@@ -1044,6 +1045,7 @@
         }
 
         const tbody = document.getElementById('mk-table-body');
+        if (!tbody) return;
         if (!list.length) {
           tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">Tidak ada data master karyawan yang sesuai filter.</td></tr>`;
           return;
@@ -1084,7 +1086,7 @@
           } else if (rawContract.toLowerCase().includes('pkwt') || rawContract.toLowerCase().includes('kontrak')) {
             statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">PKWT</span>`;
           } else {
-            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">${rawContract}</span>`;
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">${escapeHtml(rawContract)}</span>`;
           }
 
           const actionCell = renderRowActionCell('Master_Karyawan', realIdx !== -1 ? realIdx : 0, row);
@@ -1095,18 +1097,18 @@
               <td class="py-2.5 px-3 sm:px-4 sticky left-0 bg-white group-hover:bg-slate-50 z-20 min-w-[130px] max-w-[155px] sm:min-w-[190px] sm:max-w-[240px] border-b border-r border-slate-200/90 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.08)] transition-colors">
                 <div class="flex items-center gap-2 sm:gap-2.5">
                   <div class="hidden sm:flex w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs items-center justify-center border border-slate-200 flex-shrink-0">
-                    ${initials}
+                    ${escapeHtml(initials)}
                   </div>
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-800 text-xs leading-snug" title="${nama}">${nama}</div>
+                    <div class="font-bold text-slate-800 text-xs leading-snug" title="${escapeHtml(nama)}">${escapeHtml(nama)}</div>
                   </div>
                 </div>
               </td>
-              <td class="py-2.5 px-4 whitespace-nowrap font-medium text-slate-700 border-b border-slate-100">${jabatan}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap font-medium text-slate-700 border-b border-slate-100">${escapeHtml(jabatan)}</td>
               <td class="py-2.5 px-3 text-center whitespace-nowrap border-b border-slate-100">${pilarBadge}</td>
               <td class="py-2.5 px-3 text-center whitespace-nowrap border-b border-slate-100">${statusBadge}</td>
-              <td class="py-2.5 px-4 whitespace-nowrap text-slate-600 border-b border-slate-100">${cabang}</td>
-              <td class="py-2.5 px-4 whitespace-nowrap text-slate-600 font-mono text-[11px] border-b border-slate-100">${formattedDate}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap text-slate-600 border-b border-slate-100">${escapeHtml(cabang)}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap text-slate-600 font-mono text-[11px] border-b border-slate-100">${escapeHtml(formattedDate)}</td>
               ${actionCell}
             </tr>
           `;

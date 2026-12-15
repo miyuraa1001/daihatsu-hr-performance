@@ -121,7 +121,7 @@
       const sizeStr = file.size > 1048576 ? `${(file.size / 1048576).toFixed(2)} MB` : `${sizeKb} KB`;
 
       if (displayBox) {
-        displayBox.innerHTML = `<span class="text-emerald-700 font-extrabold flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> ${file.name}</span>`;
+        displayBox.innerHTML = `<span class="text-emerald-700 font-extrabold flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> ${escapeHtml(file.name)}</span>`;
       }
       if (fileHint) {
         fileHint.innerHTML = `<span class="text-slate-600 font-medium">Ukuran berkas: <b>${sizeStr}</b> • Berkas siap diproses</span>`;
@@ -208,7 +208,7 @@
         sampleRow[col] = getSampleValueForColumn(targetSheet, col);
       });
 
-      const ws = XLSX.utils.json_to_sheet([sampleRow], { header: cols });
+      const ws = safeJsonToSheet([sampleRow], { header: cols });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, schema.sheetName);
       XLSX.writeFile(wb, `Template_${schema.sheetName}.xlsx`);
@@ -1582,7 +1582,7 @@
           return obj;
         });
 
-        const ws = XLSX.utils.json_to_sheet(exportRows, { header: exportColumns });
+        const ws = safeJsonToSheet(exportRows, { header: exportColumns });
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Master_Karyawan");
         const fileName = `Master_Karyawan_${new Date().toISOString().slice(0, 10)}.xlsx`;
@@ -1698,7 +1698,7 @@
         if (selectedMonth === 'ALL') {
           // 1. Sheet 1: Rekap Tahunan per Karyawan (1 Tahun Penuh)
           const summaryRows = buildEmployeeAttendanceSummaryRows(yearRows, fullMaster);
-          const wsSummary = XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{}], { header: summaryCols });
+          const wsSummary = safeJsonToSheet(summaryRows.length ? summaryRows : [{}], { header: summaryCols });
           XLSX.utils.book_append_sheet(wb, wsSummary, "Rekap_Tahunan");
 
           // 2. Sheet 2 s/d 13: 12 Sheet Bulanan (Januari s/d Desember)
@@ -1709,8 +1709,8 @@
             });
             const exportData = mRows.map((r, i) => formatRawAttendanceRow(r, i));
             const wsMonth = exportData.length 
-              ? XLSX.utils.json_to_sheet(exportData, { header: rawCols })
-              : XLSX.utils.json_to_sheet([], { header: rawCols });
+              ? safeJsonToSheet(exportData, { header: rawCols })
+              : safeJsonToSheet([], { header: rawCols });
             XLSX.utils.book_append_sheet(wb, wsMonth, m.name);
           });
 
@@ -1729,14 +1729,14 @@
 
           // Sheet 1: Rekap Karyawan Bulan Terpilih
           const summaryRows = buildEmployeeAttendanceSummaryRows(monthRows.length ? monthRows : yearRows, fullMaster);
-          const wsSummary = XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{}], { header: summaryCols });
+          const wsSummary = safeJsonToSheet(summaryRows.length ? summaryRows : [{}], { header: summaryCols });
           XLSX.utils.book_append_sheet(wb, wsSummary, `Rekap_${selectedMonth}`);
 
           // Sheet 2: Log Mentah Bulan Terpilih
           const exportData = monthRows.map((r, i) => formatRawAttendanceRow(r, i));
           const wsMonth = exportData.length 
-            ? XLSX.utils.json_to_sheet(exportData, { header: rawCols })
-            : XLSX.utils.json_to_sheet([], { header: rawCols });
+            ? safeJsonToSheet(exportData, { header: rawCols })
+            : safeJsonToSheet([], { header: rawCols });
           XLSX.utils.book_append_sheet(wb, wsMonth, selectedMonth);
 
           const fileName = `Data_Kehadiran_${selectedMonth}_${targetYear || '2026'}_${new Date().toISOString().slice(0, 10)}.xlsx`;
@@ -1976,7 +1976,7 @@
         const wb = XLSX.utils.book_new();
 
         // 1. Masukkan Sheet 1: Rekap_KM
-        const wsRekap = XLSX.utils.json_to_sheet(rekapRows.length ? rekapRows : [{}], { header: rekapCols });
+        const wsRekap = safeJsonToSheet(rekapRows.length ? rekapRows : [{}], { header: rekapCols });
         XLSX.utils.book_append_sheet(wb, wsRekap, "Rekap_KM");
 
         // 2. Masukkan Sheet-sheet Lainnya Per Bulan (Januari s/d Desember)
@@ -2006,8 +2006,8 @@
             });
 
             const wsMonth = exportDetail.length 
-              ? XLSX.utils.json_to_sheet(exportDetail, { header: detailCols })
-              : XLSX.utils.json_to_sheet([], { header: detailCols });
+              ? safeJsonToSheet(exportDetail, { header: detailCols })
+              : safeJsonToSheet([], { header: detailCols });
 
             XLSX.utils.book_append_sheet(wb, wsMonth, mName);
           });
@@ -2042,8 +2042,8 @@
           });
 
           const wsMonth = exportDetail.length 
-            ? XLSX.utils.json_to_sheet(exportDetail, { header: detailCols })
-            : XLSX.utils.json_to_sheet([], { header: detailCols });
+            ? safeJsonToSheet(exportDetail, { header: detailCols })
+            : safeJsonToSheet([], { header: detailCols });
 
           XLSX.utils.book_append_sheet(wb, wsMonth, targetMonthName);
 
@@ -2071,7 +2071,7 @@
           return obj;
         });
 
-        const ws = XLSX.utils.json_to_sheet(exportRows, { header: exportColumns });
+        const ws = safeJsonToSheet(exportRows, { header: exportColumns });
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, schema.sheetName);
         XLSX.writeFile(wb, `${schema.sheetName}_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -2184,7 +2184,7 @@
         }
 
         totalRows += exportRows.length;
-        const ws = XLSX.utils.json_to_sheet(exportRows.length ? exportRows : [{}], { header: exportColumns });
+        const ws = safeJsonToSheet(exportRows.length ? exportRows : [{}], { header: exportColumns });
         XLSX.utils.book_append_sheet(wb, ws, schema.sheetName);
       });
 
@@ -2652,7 +2652,7 @@
         return row;
       });
 
-      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const ws = safeJsonToSheet(exportRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Rekap_Data_Kinerja");
 
@@ -2739,8 +2739,8 @@
           });
 
           const wsMonth = exportData.length
-            ? XLSX.utils.json_to_sheet(exportData, { header: rawCols })
-            : XLSX.utils.json_to_sheet([], { header: rawCols });
+            ? safeJsonToSheet(exportData, { header: rawCols })
+            : safeJsonToSheet([], { header: rawCols });
           XLSX.utils.book_append_sheet(wb, wsMonth, m.name);
         });
 
@@ -2944,7 +2944,7 @@
       const notesEl = document.getElementById('modal-emp-notes');
       if (notesEl) {
         if (isResign) {
-          notesEl.innerHTML = `<span class="text-rose-700 font-bold">Karyawan Non-Aktif (Resign / PPHK).</span> Alasan pengakhiran kerja: <strong>${alasanResign || '-'}</strong> per tanggal <strong>${tglResign || '-'}</strong>. Rekam jejak penilaian PBK diarsipkan untuk audit dan evaluasi historis cabang DSO.`;
+          notesEl.innerHTML = `<span class="text-rose-700 font-bold">Karyawan Non-Aktif (Resign / PPHK).</span> Alasan pengakhiran kerja: <strong>${escapeHtml(alasanResign || '-')}</strong> per tanggal <strong>${escapeHtml(tglResign || '-')}</strong>. Rekam jejak penilaian PBK diarsipkan untuk audit dan evaluasi historis cabang DSO.`;
         } else if (spStatus !== 'Bersih') {
           notesEl.textContent = `Tercatat sanksi aktif ${spStatus}: ${emp.spAlasan || spRows[0]?.Alasan || 'Perlu pembinaan disiplin kerja berkala.'}`;
         } else if (telatCount > 0) {
@@ -3008,7 +3008,7 @@
       if (resignDrillBadge) {
         if (isResign) {
           resignDrillBadge.classList.remove('hidden');
-          resignDrillBadge.innerHTML = `<i class="fa-solid fa-user-xmark mr-1"></i>Status: Resign (Efektif: ${tglResign})`;
+          resignDrillBadge.innerHTML = `<i class="fa-solid fa-user-xmark mr-1"></i>Status: Resign (Efektif: ${escapeHtml(tglResign)})`;
         } else {
           resignDrillBadge.classList.add('hidden');
         }
@@ -3563,7 +3563,7 @@
               <span class="w-4 h-4 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-[8px] font-bold flex-shrink-0">
                 ${m.num}
               </span>
-              <span class="text-[10px] font-bold text-slate-700 truncate" title="${m.name}">${m.name}</span>
+              <span class="text-[10px] font-bold text-slate-700 truncate" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</span>
             </div>
           `).join('');
         } else {

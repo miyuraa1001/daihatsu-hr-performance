@@ -1,12 +1,13 @@
 /**
  * D-PERFORM - Authentication & Session Management
- * Login, Logout, Remember Me, and Session State
+ * Login, Logout, Remember Me (Token-Based), and Session State
  */
 
     function togglePasswordVisibility() {
       const passInput = document.getElementById('login-password');
       const toggleIcon = document.getElementById('password-toggle-icon');
-      
+      if (!passInput || !toggleIcon) return;
+
       if (passInput.type === 'password') {
         passInput.type = 'text';
         toggleIcon.classList.remove('fa-regular', 'fa-eye');
@@ -19,36 +20,46 @@
     }
 
     const AUTH_STORAGE_KEY = 'dperform_auth_session';
+    const TEMP_RELOAD_SESSION_KEY = 'dperform_temp_reload_user';
 
     // 1. Submit Login
     async function handleLoginSubmit(e) {
       e.preventDefault();
-      const u = document.getElementById('login-username').value.trim();
-      const p = document.getElementById('login-password').value.trim();
+      const userEl = document.getElementById('login-username');
+      const passEl = document.getElementById('login-password');
       const btn = document.getElementById('btn-login');
       const errEl = document.getElementById('login-error-msg');
+      if (!userEl || !passEl || !btn) return;
+
+      const u = userEl.value.trim();
+      const p = passEl.value.trim();
 
       if (!u || !p) return;
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin mr-1"></i> Memverifikasi...`;
-      errEl.classList.add('hidden');
+      if (errEl) errEl.classList.add('hidden');
 
       const res = await callBackendAPI("LOGIN", { username: u, password: p });
 
       btn.disabled = false;
       btn.innerHTML = `<span>Masuk ke Dashboard</span> <i class="fa-solid fa-arrow-right"></i>`;
 
-      if (res.success) {
+      if (res && res.success) {
         loggedInUser = res.user;
+        window._dperformSessionToken = res.sessionToken || null;
+        window._sessionExpiredHandled = false;
 
-        // Fitur Ingat Saya: simpan sesi dan kredensial agar saat reload langsung masuk
+        // Bersihkan input password dari DOM segera setelah login sukses
+        passEl.value = '';
+
+        // Fitur Ingat Saya: simpan HANYA metadata user & token sesi bertanda tangan (TANPA password plaintext)
         const rememberMe = document.getElementById('remember-me')?.checked;
         if (rememberMe) {
           try {
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
               user: res.user,
               username: u,
-              password: p,
+              sessionToken: res.sessionToken || null,
               remember: true,
               savedAt: new Date().toISOString()
             }));
@@ -61,10 +72,20 @@
           } catch (storageErr) {}
         }
 
+        // Simpan sesi aktif sementara di sessionStorage (untuk tahan pull-to-refresh mobile)
+        try {
+          sessionStorage.setItem(TEMP_RELOAD_SESSION_KEY, JSON.stringify({
+            user: res.user,
+            sessionToken: res.sessionToken || null
+          }));
+        } catch (sErr) {}
+
         initAuthenticatedApp();
       } else {
-        errEl.textContent = res.message || 'NPK atau Tanggal Lahir (DDMMYY) salah!';
-        errEl.classList.remove('hidden');
+        if (errEl) {
+          errEl.textContent = (res && res.message) || 'NPK atau Tanggal Lahir (DDMMYY) salah!';
+          errEl.classList.remove('hidden');
+        }
       }
     }
 
@@ -77,24 +98,55 @@
       openLogoutModal();
     }
 
-    function executeLogout() {
-      closeModal('modal-logout');
+    function executeLogout(silent = false) {
+      if (typeof closeModal === 'function') closeModal('modal-logout');
       try {
         localStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem('dperform_cached_master_payload');
+        sessionStorage.removeItem(TEMP_RELOAD_SESSION_KEY);
       } catch (e) {}
+
+      // Bersihkan cookie sesi HttpOnly di server proxy
+      if (typeof callBackendAPI === 'function') {
+        callBackendAPI("LOGOUT", {}, 1).catch(() => {});
+      }
+
+      window._dperformSessionToken = null;
+      window.masterFullPayload = null;
+      window.fullUnscopedPayload = null;
+      window._loadedAttendanceScope = null;
       loggedInUser = null;
       currentDashboardPayload = null;
-      document.getElementById('app-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      document.getElementById('login-password').value = '';
+
+      const appScreen = document.getElementById('app-screen');
+      const loginScreen = document.getElementById('login-screen');
+      const passInput = document.getElementById('login-password');
       const rememberCheckbox = document.getElementById('remember-me');
-      if (rememberCheckbox) {
-        rememberCheckbox.checked = false;
-      }
-      if (typeof showToast === 'function') {
+
+      if (appScreen) appScreen.classList.add('hidden');
+      if (loginScreen) loginScreen.classList.remove('hidden');
+      if (passInput) passInput.value = '';
+      if (rememberCheckbox) rememberCheckbox.checked = false;
+
+      if (!silent && typeof showToast === 'function') {
         showToast("Anda telah berhasil keluar dari sistem.");
       }
     }
+
+    function handleSessionExpired(reasonMsg) {
+      if (window._sessionExpiredHandled) return;
+      window._sessionExpiredHandled = true;
+      executeLogout(true);
+      const errEl = document.getElementById('login-error-msg');
+      if (errEl) {
+        errEl.textContent = reasonMsg || 'Sesi login telah berakhir. Silakan masuk kembali.';
+        errEl.classList.remove('hidden');
+      }
+      if (typeof showToast === 'function') {
+        showToast("Sesi login telah berakhir. Silakan masuk kembali.", "warning");
+      }
+    }
+    window.handleSessionExpired = handleSessionExpired;
 
     /**
      * Memeriksa dan memulihkan sesi login saat halaman dimuat / direload jika 'Ingat Saya' aktif
@@ -103,35 +155,50 @@
       try {
         localStorage.removeItem('dperform_km_cache');
       } catch(e) {}
+
       try {
         // Pulihkan sesi sementara dari Pull-to-Refresh mobile agar user tidak ter-logout
-        const tempSession = sessionStorage.getItem('dperform_temp_reload_user');
+        const tempSession = sessionStorage.getItem(TEMP_RELOAD_SESSION_KEY);
         if (tempSession) {
-          sessionStorage.removeItem('dperform_temp_reload_user');
-          const parsedUser = JSON.parse(tempSession);
-          if (parsedUser && (parsedUser.npk || parsedUser.username || parsedUser.nama)) {
+          const parsed = JSON.parse(tempSession);
+          const parsedUser = parsed && parsed.user ? parsed.user : parsed;
+          const parsedToken = parsed && parsed.sessionToken ? parsed.sessionToken : null;
+          if (parsedUser && parsedToken && (parsedUser.npk || parsedUser.username || parsedUser.nama)) {
             loggedInUser = parsedUser;
+            window._dperformSessionToken = parsedToken;
             initAuthenticatedApp();
             return;
           }
         }
       } catch (e) {}
+
       try {
         const raw = localStorage.getItem(AUTH_STORAGE_KEY);
         if (!raw) return;
         const saved = JSON.parse(raw);
+
+        // Migrasi keamanan: hapus segera field password lama jika masih tersimpan dari versi sebelumnya
+        if (saved && Object.prototype.hasOwnProperty.call(saved, 'password')) {
+          delete saved.password;
+          try {
+            if (saved.sessionToken) {
+              localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(saved));
+            } else {
+              localStorage.removeItem(AUTH_STORAGE_KEY);
+            }
+          } catch (e) {}
+        }
+
         if (saved && saved.remember) {
-          if (document.getElementById('login-username') && saved.username) {
-            document.getElementById('login-username').value = saved.username;
-          }
-          if (document.getElementById('login-password') && saved.password) {
-            document.getElementById('login-password').value = saved.password;
-          }
-          if (document.getElementById('remember-me')) {
-            document.getElementById('remember-me').checked = true;
-          }
-          if (saved.user) {
+          const uInput = document.getElementById('login-username');
+          const rCheck = document.getElementById('remember-me');
+          if (uInput && saved.username) uInput.value = saved.username;
+          if (rCheck) rCheck.checked = true;
+
+          // Pulihkan sesi hanya jika memiliki token sesi server yang valid
+          if (saved.user && saved.sessionToken) {
             loggedInUser = saved.user;
+            window._dperformSessionToken = saved.sessionToken;
             initAuthenticatedApp();
           }
         }
@@ -142,20 +209,27 @@
 
     // 2. Inisialisasi Tampilan Setelah Login dengan RBAC
     function initAuthenticatedApp() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-screen').classList.remove('hidden');
+      const loginScreen = document.getElementById('login-screen');
+      const appScreen = document.getElementById('app-screen');
+      if (loginScreen) loginScreen.classList.add('hidden');
+      if (appScreen) appScreen.classList.remove('hidden');
 
       const isAdmin = isUserAdmin(loggedInUser);
       const userBranchName = getUserBranchName(loggedInUser);
 
-      document.getElementById('header-user-name').textContent = loggedInUser.nama || (isAdmin ? 'Administrator' : 'Kepala Cabang');
-      document.getElementById('header-user-role').textContent = isAdmin 
-        ? (loggedInUser.jabatan || 'Administrator HR & GA') 
+      const elUserName = document.getElementById('header-user-name');
+      const elUserRole = document.getElementById('header-user-role');
+      const elGreetTitle = document.getElementById('welcome-greeting-title');
+      const elGreetSub = document.getElementById('welcome-greeting-subtitle');
+
+      if (elUserName) elUserName.textContent = loggedInUser.nama || (isAdmin ? 'Administrator' : 'Kepala Cabang');
+      if (elUserRole) elUserRole.textContent = isAdmin
+        ? (loggedInUser.jabatan || 'Administrator HR & GA')
         : (loggedInUser.jabatan || `Kepala Cabang - ${userBranchName}`);
-      
-      document.getElementById('welcome-greeting-title').textContent = `Selamat datang, ${loggedInUser.nama || (isAdmin ? 'Admin' : 'Kepala Cabang')}!`;
-      document.getElementById('welcome-greeting-subtitle').textContent = isAdmin 
-        ? 'Akses penuh seluruh cabang wilayah DSO Lampung: Monitoring performa, impor data, dan kelola master.' 
+
+      if (elGreetTitle) elGreetTitle.textContent = `Selamat datang, ${loggedInUser.nama || (isAdmin ? 'Admin' : 'Kepala Cabang')}!`;
+      if (elGreetSub) elGreetSub.textContent = isAdmin
+        ? 'Akses penuh seluruh cabang wilayah DSO Lampung: Monitoring performa, impor data, dan kelola master.'
         : `Monitoring performa dan data karyawan cabang ${userBranchName}.`;
 
       // Kelola banner Admin
@@ -178,12 +252,15 @@
         populateMonthAndYearDropdowns();
       }
 
-      // Render instan dari cache lokal jika ada, sebelum network fetch selesai
+      // Render instan dari cache lokal jika ada dan sesuai scope cabang user
       try {
         const rawCache = localStorage.getItem('dperform_cached_master_payload');
         if (rawCache) {
           const cached = JSON.parse(rawCache);
-          if (cached && ((cached.employeeList && cached.employeeList.length) || (cached.rawTables?.Master_Karyawan && cached.rawTables.Master_Karyawan.length))) {
+          const cacheScope = cached && cached._cacheScope ? cached._cacheScope : null;
+          const expectedScope = isAdmin ? 'ALL' : getUserBranchCode(loggedInUser);
+          if (cached && (!cacheScope || cacheScope === expectedScope) &&
+              ((cached.employeeList && cached.employeeList.length) || (cached.rawTables?.Master_Karyawan && cached.rawTables.Master_Karyawan.length))) {
             if (typeof ensureMasterStore === 'function') ensureMasterStore(cached);
             if (typeof renderAllDashboardData === 'function') {
               const activeBranchVal = isAdmin ? (document.getElementById('branch-select')?.value || 'ALL') : getUserBranchCode(loggedInUser);
@@ -198,15 +275,16 @@
       }
 
       if (typeof loadBackendDashboardData === "function") {
-        loadBackendDashboardData();
+        loadBackendDashboardData(true);
+      }
+      if (typeof switchView === "function") {
+        switchView('dashboard');
       }
     }
 
-    // Expose Global Auth Functions
-    window.checkAutoLogin = checkAutoLogin;
-    window.initAuthenticatedApp = initAuthenticatedApp;
-    window.handleLoginSubmit = handleLoginSubmit;
-    window.handleLogout = handleLogout;
-    window.executeLogout = executeLogout;
-    window.togglePasswordVisibility = togglePasswordVisibility;
-
+    // Inisialisasi saat halaman pertama kali selesai dimuat
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', checkAutoLogin);
+    } else {
+      checkAutoLogin();
+    }

@@ -677,17 +677,38 @@
         applyLocalEditsToPayload(fullCopy);
       }
 
+      const isAdminScope = typeof isUserAdmin === 'function' && isUserAdmin(loggedInUser);
+      fullCopy._cacheScope = isAdminScope ? 'ALL' : (typeof getUserBranchCode === 'function' ? getUserBranchCode(loggedInUser) : 'ALL');
+
       window.masterFullPayload = fullCopy;
       window.fullUnscopedPayload = fullCopy;
 
       // Simpan ke cache browser agar halaman dapat dirender instan saat reload / dibuka kembali
+      // Proteksi QuotaExceededError: jika payload > 3.5MB, simpan 5 tabel ringan tanpa Data_Kehadiran
       try {
-        if ((fullCopy.employeeList && fullCopy.employeeList.length > 0) || 
+        if ((fullCopy.employeeList && fullCopy.employeeList.length > 0) ||
             (fullCopy.rawTables?.Master_Karyawan && fullCopy.rawTables.Master_Karyawan.length > 0)) {
-          localStorage.setItem('dperform_cached_master_payload', JSON.stringify(fullCopy));
+          const serialized = JSON.stringify(fullCopy);
+          if (serialized.length <= 3500000) {
+            localStorage.setItem('dperform_cached_master_payload', serialized);
+          } else {
+            const lightCopy = {
+              ...fullCopy,
+              rawTables: { ...(fullCopy.rawTables || {}), Data_Kehadiran: [] }
+            };
+            localStorage.setItem('dperform_cached_master_payload', JSON.stringify(lightCopy));
+          }
         }
       } catch (cacheErr) {
-        console.warn("Gagal menyimpan payload ke cache lokal:", cacheErr);
+        try {
+          const lightCopy = {
+            ...fullCopy,
+            rawTables: { ...(fullCopy.rawTables || {}), Data_Kehadiran: [] }
+          };
+          localStorage.setItem('dperform_cached_master_payload', JSON.stringify(lightCopy));
+        } catch (fallbackErr) {
+          console.warn("Gagal menyimpan payload ke cache lokal:", fallbackErr);
+        }
       }
     }
 
@@ -707,7 +728,7 @@
           </div>
           <div>
             <h4 class="text-xs font-bold text-amber-900">Sinkronisasi Database Google Sheets Belum Terhubung</h4>
-            <p class="text-[11px] text-amber-700 mt-0.5">${errorMsg || 'Gagal memuat data dari database server.'}</p>
+            <p class="text-[11px] text-amber-700 mt-0.5">${escapeHtml(errorMsg || 'Gagal memuat data dari database server.')}</p>
           </div>
         </div>
         <button onclick="loadBackendDashboardData(true)" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-xs cursor-pointer flex-shrink-0 active:scale-95">
@@ -720,24 +741,25 @@
       const isAdmin = isUserAdmin(loggedInUser);
       const userBranchCode = getUserBranchCode(loggedInUser);
 
-      // Ambil seluruh data master 'ALL' dari backend agar master store utuh tanpa risiko terpotong oleh format cabang backend,
-      // kemudian RBAC frontend mengisolasi ketat sesuai cabang wewenang Kacab (business area).
-      const queryBranch = 'ALL';
+      // Isolasi cabang ketat: Admin mengambil 'ALL', Kepala Cabang hanya mengambil cabang wewenangnya
+      const queryBranch = isAdmin ? 'ALL' : userBranchCode;
       const activeBranchVal = isAdmin ? (document.getElementById('branch-select')?.value || 'ALL') : userBranchCode;
       const monthVal = document.getElementById('month-select')?.value || 'ALL';
       const yearVal = document.getElementById('year-select')?.value || 'ALL';
 
       const loader = document.getElementById('loading-overlay');
 
-      // Stale-While-Revalidate: Jika cache lokal tersedia, tampilkan instan tanpa memblokir layar,
-      // lalu segarkan data terbaru dari Google Sheets secara diam-diam di latar belakang.
+      // Stale-While-Revalidate: Jika cache lokal tersedia dan sesuai scope user, tampilkan instan tanpa memblokir layar
       let renderedFromCache = false;
       if (!window.masterFullPayload) {
         try {
           const rawCache = localStorage.getItem('dperform_cached_master_payload');
           if (rawCache) {
             const cached = JSON.parse(rawCache);
-            if (cached && ((cached.employeeList && cached.employeeList.length) || (cached.rawTables?.Master_Karyawan && cached.rawTables.Master_Karyawan.length))) {
+            const expectedScope = isAdmin ? 'ALL' : userBranchCode;
+            const cacheScope = cached && cached._cacheScope ? cached._cacheScope : null;
+            if (cached && (!cacheScope || cacheScope === expectedScope) &&
+                ((cached.employeeList && cached.employeeList.length) || (cached.rawTables?.Master_Karyawan && cached.rawTables.Master_Karyawan.length))) {
               ensureMasterStore(cached);
               if (isAdmin) {
                 const dynamicBranches = extractBranchesFromData(cached);
@@ -757,15 +779,9 @@
       try {
         const backendQueryUser = {
           ...loggedInUser,
-          role: 'Admin',
-          isAllBranch: true,
-          assignedBACodes: [
-            "D660", "D661", "D662", "D663", "D664",
-            "660", "661", "662", "663", "664",
-            "0660", "0661", "0662", "0663", "0664",
-            "Lampung A Yani", "Lampung S Hatta", "Bandarjaya", "Kotabumi", "Lampung Timur",
-            "Lampung Utara", "Sukadana"
-          ]
+          role: isAdmin ? 'Admin' : (loggedInUser?.role || 'User'),
+          isAllBranch: isAdmin,
+          assignedBACodes: isAdmin ? ["D660", "D661", "D662", "D663", "D664"] : [userBranchCode]
         };
 
         let res = null;
@@ -834,24 +850,12 @@
           renderAllDashboardData(window.masterFullPayload || res.data, currentActiveBranch, currentActiveMonth, currentActiveYear);
 
           // Split Mode Tahap 2: Tarik Data_Kehadiran secara terpisah di latar belakang
+          window._usedSplitMode = usedSplitMode;
           if (usedSplitMode) {
-            callBackendAPI("GET_ATTENDANCE", {
-              user: backendQueryUser,
-              branch: queryBranch,
-              year: currentActiveYear,
-              month: currentActiveMonth
-            }, 1).then((attRes) => {
-              if (attRes && attRes.success && Array.isArray(attRes.data)) {
-                if (window.masterFullPayload && window.masterFullPayload.rawTables) {
-                  window.masterFullPayload.rawTables.Data_Kehadiran = attRes.data;
-                  ensureMasterStore(window.masterFullPayload);
-                  const bNow = isAdmin ? (document.getElementById('branch-select')?.value || 'ALL') : userBranchCode;
-                  const mNow = document.getElementById('month-select')?.value || 'ALL';
-                  const yNow = document.getElementById('year-select')?.value || 'ALL';
-                  renderAllDashboardData(window.masterFullPayload, bNow, mNow, yNow);
-                }
-              }
-            }).catch(() => {});
+            window._loadedAttendanceScope = null;
+            fetchAttendanceForPeriod(currentActiveYear, currentActiveMonth, true);
+          } else {
+            window._loadedAttendanceScope = { year: 'ALL', month: 'ALL' };
           }
         } else {
           const rawErrMsg = res?.message || 'Server backend tidak mengembalikan data yang valid.';
@@ -907,6 +911,62 @@
         }
       }
     }
+
+    async function fetchAttendanceForPeriod(targetYear = 'ALL', targetMonth = 'ALL', force = false) {
+      if (!window._usedSplitMode || !loggedInUser) return;
+      const yr = String(targetYear || 'ALL');
+      const mo = String(targetMonth || 'ALL');
+
+      const loaded = window._loadedAttendanceScope;
+      if (!force && loaded) {
+        const yearCovered = loaded.year === 'ALL' || loaded.year === yr;
+        const monthCovered = loaded.month === 'ALL' || loaded.month === mo;
+        if (yearCovered && monthCovered) return;
+      }
+
+      const reqKey = `${yr}:${mo}`;
+      if (window._pendingAttendanceReqKey === reqKey) return;
+      window._pendingAttendanceReqKey = reqKey;
+
+      const isAdmin = isUserAdmin(loggedInUser);
+      const userBranchCode = getUserBranchCode(loggedInUser);
+      const loader = document.getElementById('loading-overlay');
+      if (loader) loader.classList.remove('hidden');
+
+      try {
+        const attRes = await callBackendAPI("GET_ATTENDANCE", {
+          user: {
+            ...loggedInUser,
+            role: isAdmin ? 'Admin' : (loggedInUser?.role || 'User'),
+            isAllBranch: isAdmin,
+            assignedBACodes: isAdmin ? ["D660", "D661", "D662", "D663", "D664"] : [userBranchCode]
+          },
+          branch: isAdmin ? 'ALL' : userBranchCode,
+          year: yr,
+          month: mo
+        }, 1);
+
+        if (attRes && attRes.success && Array.isArray(attRes.data)) {
+          window._loadedAttendanceScope = { year: yr, month: mo };
+          if (window.masterFullPayload && window.masterFullPayload.rawTables) {
+            window.masterFullPayload.rawTables.Data_Kehadiran = attRes.data;
+            ensureMasterStore(window.masterFullPayload);
+            const bNow = isAdmin ? (document.getElementById('branch-select')?.value || 'ALL') : userBranchCode;
+            const mNow = document.getElementById('month-select')?.value || 'ALL';
+            const yNow = document.getElementById('year-select')?.value || 'ALL';
+            renderAllDashboardData(window.masterFullPayload, bNow, mNow, yNow);
+          }
+        }
+      } catch (e) {
+        console.warn("fetchAttendanceForPeriod error:", e);
+      } finally {
+        if (window._pendingAttendanceReqKey === reqKey) {
+          window._pendingAttendanceReqKey = null;
+        }
+        if (loader) loader.classList.add('hidden');
+      }
+    }
+    window.fetchAttendanceForPeriod = fetchAttendanceForPeriod;
 
     // 4. Render Metrik dengan Isolasi Data Kacab vs Admin
     function renderAllDashboardData(data, targetBranchOverride = null, targetMonthOverride = null, targetYearOverride = null) {
@@ -1066,7 +1126,8 @@
       }
 
       // Card 2: Absensi & Disiplin
-      document.getElementById('card-kehadiran-rate').innerHTML = `${s.avgAttendance || 0}<span class="text-2xl font-bold">%</span>`;
+      const elAttRate = document.getElementById('card-kehadiran-rate');
+      if (elAttRate) elAttRate.innerHTML = `${s.avgAttendance || 0}<span class="text-2xl font-bold">%</span>`;
       document.getElementById('card-alpha-count').textContent = s.totalAlpha || 0;
       document.getElementById('card-telat-count').textContent = s.totalSeringTelat || 0;
 

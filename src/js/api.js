@@ -1118,6 +1118,52 @@
       return info.timeFormatted || s;
     }
 
+    // ========================================================
+    // KEAMANAN: SANITASI HTML (XSS) & FORMULA EXCEL
+    // ========================================================
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeExcelCell(val) {
+      if (val === null || val === undefined) return '';
+      if (typeof val === 'number' || typeof val === 'boolean') return val;
+      const str = String(val);
+      if (/^[=+\-@\t\r]/.test(str)) {
+        return `'${str}`;
+      }
+      return str;
+    }
+
+    function sanitizeExcelRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map(row => {
+        if (!row || typeof row !== 'object') return row;
+        const clean = {};
+        Object.keys(row).forEach(k => {
+          clean[k] = sanitizeExcelCell(row[k]);
+        });
+        return clean;
+      });
+    }
+
+    function safeJsonToSheet(rows, opts) {
+      return XLSX.utils.json_to_sheet(sanitizeExcelRows(rows), opts);
+    }
+
+    if (typeof window !== 'undefined') {
+      window.escapeHtml = escapeHtml;
+      window.sanitizeExcelCell = sanitizeExcelCell;
+      window.sanitizeExcelRows = sanitizeExcelRows;
+      window.safeJsonToSheet = safeJsonToSheet;
+    }
+
     function sanitizeErrorMessage(msg) {
       if (!msg) return 'Terjadi kesalahan pada server backend.';
       const str = String(msg).trim();
@@ -1134,15 +1180,21 @@
         ...payload // Kirim action dan payload saja tanpa SECRET_TOKEN
       };
 
+      const headers = {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache"
+      };
+      if (typeof window !== 'undefined' && window._dperformSessionToken) {
+        headers["X-DPerform-Session"] = window._dperformSessionToken;
+      }
+
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
           const response = await fetch(BACKEND_PROXY_URL, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Cache-Control": "no-cache",
-              "Pragma": "no-cache"
-            },
+            credentials: "same-origin",
+            headers,
             cache: "no-store",
             body: JSON.stringify(bodyData)
           });
@@ -1153,6 +1205,13 @@
             try { errJson = JSON.parse(errText); } catch(e) {}
             const rawMsg = errJson?.message || `HTTP ${response.status} (${response.statusText || 'Error server'})`;
             const cleanMsg = sanitizeErrorMessage(rawMsg);
+
+            if (response.status === 401 || response.status === 403) {
+              if (response.status === 401 && actionName !== 'LOGIN' && actionName !== 'LOGOUT' && typeof window.handleSessionExpired === 'function') {
+                window.handleSessionExpired(cleanMsg);
+              }
+              return { success: false, status: response.status, code: errJson?.code || 'AUTH_ERROR', message: cleanMsg };
+            }
 
             if (attempt < maxAttempts) {
               console.warn(`callBackendAPI: Percobaan ke-${attempt} gagal (${cleanMsg}), mencoba ulang dalam 1.2 detik...`);
@@ -1710,25 +1769,26 @@
       if (val === null || val === undefined || val === '') return '<span class="text-slate-300">-</span>';
       const sVal = String(val).trim();
       if (sVal === '' || sVal === '-' || sVal === 'null' || sVal === 'undefined') return '<span class="text-slate-300">-</span>';
-      
+      const safeVal = escapeHtml(sVal);
+
       if (norm === 'contract' || norm === 'status kontrak' || norm === 'status kepegawaian') {
         const cat = normalizeContractCategory(val);
         const meta = getContractMeta(cat);
-        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.badgeBg}">${val}</span>`;
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.badgeBg}">${safeVal}</span>`;
       }
       if (norm === 'status reward') {
         const meta = getSSRewardStatusMeta(val);
-        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${meta.badgeBg}"><i class="${meta.icon} text-[9px]"></i> ${val}</span>`;
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${meta.badgeBg}"><i class="${meta.icon} text-[9px]"></i> ${safeVal}</span>`;
       }
       if (norm === 'reward') {
-        let rewStr = String(val).trim();
+        let rewStr = sVal;
         if (/^\d+$/.test(rewStr)) {
           rewStr = 'Rp ' + Number(rewStr).toLocaleString('id-ID');
         }
-        return `<span class="font-bold text-emerald-700 bg-emerald-50/70 px-2 py-0.5 rounded-lg border border-emerald-200/60">${rewStr}</span>`;
+        return `<span class="font-bold text-emerald-700 bg-emerald-50/70 px-2 py-0.5 rounded-lg border border-emerald-200/60">${escapeHtml(rewStr)}</span>`;
       }
       if (norm === 'status' || norm === 'pdca' || norm === 'status circle' || norm === 'tahapan') {
-        const sNorm = String(val).toLowerCase().trim();
+        const sNorm = sVal.toLowerCase();
         let cls = 'bg-slate-100 text-slate-700 border-slate-200';
         if (sNorm.includes('finish') || sNorm.includes('selesai')) {
           cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
@@ -1745,16 +1805,16 @@
         } else {
           cls = 'bg-purple-50 text-purple-700 border-purple-200';
         }
-        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border ${cls}">${val}</span>`;
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border ${cls}">${safeVal}</span>`;
       }
       if (norm === 'tingkat sp') {
-        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-700 border border-red-200">${val}</span>`;
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-700 border border-red-200">${safeVal}</span>`;
       }
       if (norm.includes('astrapay')) {
-        return `<span class="font-mono text-slate-700 bg-amber-50/70 px-1.5 py-0.5 rounded border border-amber-200/60 text-[11px] font-semibold">${val}</span>`;
+        return `<span class="font-mono text-slate-700 bg-amber-50/70 px-1.5 py-0.5 rounded border border-amber-200/60 text-[11px] font-semibold">${safeVal}</span>`;
       }
       if (norm.includes('durasi kerja') || norm.includes('work hours')) {
-        return `<span class="font-bold text-slate-900">${val} Jam</span>`;
+        return `<span class="font-bold text-slate-900">${safeVal} Jam</span>`;
       }
       if (norm === 'd.o.birth' || norm === 'tanggal lahir' || norm === 'tgl lahir' || norm === 'dob' || norm === 'date of birth') {
         const dateStr = formatDatabaseDate(val);
@@ -1763,9 +1823,9 @@
         }
         const ageStr = calculateEmployeeAge(val);
         if (ageStr !== '-') {
-          return `<div><span class="font-medium text-slate-800">${dateStr}</span><span class="text-[10px] text-slate-400 block">${ageStr}</span></div>`;
+          return `<div><span class="font-medium text-slate-800">${escapeHtml(dateStr)}</span><span class="text-[10px] text-slate-400 block">${escapeHtml(ageStr)}</span></div>`;
         }
-        return dateStr;
+        return escapeHtml(dateStr);
       }
       if (norm === 'date' || norm === 'entry' || norm === 'entry date' || norm === 'tanggal masuk' || norm === 'tgl masuk' || norm === 'tanggal gabung' || norm === 'tgl gabung' || norm === 'join date' || norm === 'tanggal' || norm === 'tgl' || norm.includes('date clock')) {
         const dateStr = formatDatabaseDate(val);
@@ -1777,36 +1837,36 @@
         if (isJoinDateCol && context === 'Master_Karyawan') {
           const serviceStr = calculateEmployeeTenure(val);
           if (serviceStr !== '-') {
-            return `<div><span class="font-medium text-slate-800">${dateStr}</span><span class="text-[10px] text-slate-400 block">${serviceStr}</span></div>`;
+            return `<div><span class="font-medium text-slate-800">${escapeHtml(dateStr)}</span><span class="text-[10px] text-slate-400 block">${escapeHtml(serviceStr)}</span></div>`;
           }
         }
-        return dateStr;
+        return escapeHtml(dateStr);
       }
       if (norm === 'time' || norm === 'jam') {
         const timeStr = formatDatabaseTime(val);
         if (!timeStr || timeStr === '-') {
           return '<span class="text-slate-300">-</span>';
         }
-        return `<span class="font-mono font-bold text-slate-800">${timeStr}</span>`;
+        return `<span class="font-mono font-bold text-slate-800">${escapeHtml(timeStr)}</span>`;
       }
       if (norm.includes('time clock in') || norm.includes('time clock out') || norm === 'time in' || norm === 'time out') {
         const timeStr = formatDatabaseTime(val);
         if (!timeStr || timeStr === '-') {
           return '<span class="text-slate-300">-</span>';
         }
-        return `<span class="font-mono font-bold text-slate-800">${timeStr}</span>`;
+        return `<span class="font-mono font-bold text-slate-800">${escapeHtml(timeStr)}</span>`;
       }
       if (norm.includes('estimasi telat') || norm.includes('keterlambatan')) {
         const info = calculateLatenessInfo(val);
         return info.badgeHtml;
       }
       if (norm === 'no' || norm === 'nomor') {
-        return `<span class="font-mono font-bold text-slate-500">${val}</span>`;
+        return `<span class="font-mono font-bold text-slate-500">${safeVal}</span>`;
       }
       if (norm === 'personnel no.' || norm === 'npk' || norm.includes('registrasi') || norm.includes('kode ba') || norm === 'business area') {
-        return `<span class="font-mono font-semibold">${val}</span>`;
+        return `<span class="font-mono font-semibold">${safeVal}</span>`;
       }
-      return String(val);
+      return safeVal;
     }
 
     // ========================================================

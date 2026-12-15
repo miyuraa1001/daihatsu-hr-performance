@@ -741,7 +741,10 @@
         // Simpan sesi aktif sementara agar tidak ter-logout saat reload
         try {
           if (typeof loggedInUser !== 'undefined' && loggedInUser) {
-            sessionStorage.setItem('dperform_temp_reload_user', JSON.stringify(loggedInUser));
+            sessionStorage.setItem('dperform_temp_reload_user', JSON.stringify({
+              user: loggedInUser,
+              sessionToken: window._dperformSessionToken || null
+            }));
           }
         } catch (err) {}
 

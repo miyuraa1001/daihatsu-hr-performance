@@ -109,6 +109,11 @@
       if (source) {
         renderAllDashboardData(source, branch, month, year);
       }
+
+      // Pada mode split-loading, muat ulang Data_Kehadiran otomatis jika user pindah ke Bulan/Tahun di luar periode yang sudah dimuat
+      if (window._usedSplitMode && typeof window.fetchAttendanceForPeriod === 'function') {
+        window.fetchAttendanceForPeriod(year, month);
+      }
     }
 
     /**
@@ -376,8 +381,8 @@
                            normCol.includes('jam kerja') || normCol === 'status_karyawan' ||
                            normCol === 'status kehadiran';
         const alignClass = widthClass || (isCentered ? 'text-center px-3 sm:px-4' : 'text-left px-3 sm:px-4');
-        return `<th class="py-2.5 whitespace-nowrap border-b border-slate-200 ${stickyClass} ${alignClass}">${col}</th>`;
-      }).join('') + `<th class="py-2.5 px-4 text-center whitespace-nowrap border-b border-slate-200">${actionLabel}</th>`;
+        return `<th class="py-2.5 whitespace-nowrap border-b border-slate-200 ${stickyClass} ${alignClass}">${escapeHtml(col)}</th>`;
+      }).join('') + `<th class="py-2.5 px-4 text-center whitespace-nowrap border-b border-slate-200">${escapeHtml(actionLabel)}</th>`;
     }
 
 
