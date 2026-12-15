@@ -432,7 +432,7 @@
       </header>
 
       <!-- MAIN SCROLLABLE CONTENT BODY -->
-      <main class="flex-1 overflow-y-auto p-3.5 sm:p-5 scrollbar-thin bg-[#F8FAFC] relative">
+      <main class="flex-1 overflow-y-auto p-2.5 sm:p-3.5 scrollbar-thin bg-[#F8FAFC] relative">
         
         <!-- BACKGROUND SYNC INDICATOR (NON-BLOCKING, TANPA OVERLAY LAYAR PENUH) -->
         <div id="loading-overlay" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-40 pointer-events-none">
@@ -443,9 +443,9 @@
         </div>
 
         <!-- VIEW: DASHBOARD -->
-        <div id="view-dashboard" class="space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-dashboard" class="space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           
-          <div id="admin-action-banner" class="hidden bg-gradient-to-r from-red-600 to-red-700 text-white p-4 sm:px-5 sm:py-3 rounded-2xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div id="admin-action-banner" class="hidden bg-gradient-to-r from-red-600 to-red-700 text-white p-3 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white flex-shrink-0">
                 <i class="fa-solid fa-shield-halved text-base"></i>
@@ -462,7 +462,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 sm:px-6 border border-slate-200/80 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="bg-white rounded-2xl p-3 sm:px-4 sm:py-2.5 border border-slate-200/80 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
             <div class="flex items-center gap-3.5">
               <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-base sm:text-lg border border-red-100 flex-shrink-0">
                 <i class="fa-solid fa-user-tie"></i>
@@ -481,10 +481,10 @@
           </div>
 
           <!-- 6 KPI CARDS (HIGH-CONTRAST & SYNCHRONIZED METRICS) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
           
             <!-- CARD 1: MASTER KARYAWAN -->
-            <div onclick="switchView('master-karyawan')" class="group bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-blue-400 transition cursor-pointer min-w-0">
+            <div onclick="switchView('master-karyawan')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-blue-400 transition cursor-pointer min-w-0">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm border border-blue-200 shadow-2xs flex-shrink-0">
@@ -554,7 +554,7 @@
             </div>
           
             <!-- CARD 2: ABSENSI & DISIPLIN -->
-            <div onclick="switchView('absensi')" class="group bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-emerald-400 transition cursor-pointer min-w-0">
+            <div onclick="switchView('absensi')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-emerald-400 transition cursor-pointer min-w-0">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs flex-shrink-0">
@@ -605,7 +605,7 @@
             </div>
           
             <!-- CARD 3: SUMBANG SARAN (SS) -->
-            <div onclick="switchView('ss')" class="group bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-amber-400 transition cursor-pointer min-w-0">
+            <div onclick="switchView('ss')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-amber-400 transition cursor-pointer min-w-0">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm border border-amber-200 shadow-2xs flex-shrink-0">
@@ -662,7 +662,7 @@
             </div>
           
             <!-- CARD 4: QCC / MUTU -->
-            <div onclick="switchView('qcc')" class="group bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-purple-400 transition cursor-pointer min-w-0">
+            <div onclick="switchView('qcc')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-purple-400 transition cursor-pointer min-w-0">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm border border-purple-200 shadow-2xs flex-shrink-0">
@@ -711,7 +711,7 @@
             </div>
           
             <!-- CARD 5: SURAT PERINGATAN (SP) -->
-            <div onclick="switchView('sp')" class="group bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-rose-400 transition cursor-pointer min-w-0">
+            <div onclick="switchView('sp')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-rose-400 transition cursor-pointer min-w-0">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm border border-rose-200 shadow-2xs flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -781,7 +781,7 @@
             </div>
 
             <!-- CARD 6: KNOWLEDGE MANAGEMENT (KM) -->
-            <div onclick="switchView('km')" class="group bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-cyan-400 transition cursor-pointer min-w-0">
+            <div onclick="switchView('km')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-card flex flex-col justify-between hover:shadow-card-hover hover:border-cyan-400 transition cursor-pointer min-w-0">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-9 h-9 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-sm border border-cyan-200 shadow-2xs flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -831,8 +831,8 @@
           </div>
 
           <!-- EMPLOYEE TABLE (LETAK DI PALING BAWAH SETELAH KPI 5) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card w-full mt-4">
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card w-full">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-3">
               <div>
                 <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">Daftar Karyawan Cabang <span id="dash-emp-table-badge" class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-bold">0 Karyawan</span></h4>
                 <p class="text-[11px] text-slate-400">Rekapitulasi data kehadiran, SS, QCC, dan kedisiplinan staf sebagai data acuan PBK</p>
@@ -883,9 +883,9 @@
         </div>
 
         <!-- VIEW: REKAPITULASI DATA PENDUKUNG PBK -->
-        <div id="view-pbk" class="hidden space-y-4 max-w-[1400px] mx-auto">
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-card">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+        <div id="view-pbk" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-card">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 mb-3">
               <div>
                 <h3 class="text-base font-extrabold text-slate-900">Rekapitulasi Data Kinerja Staf (Acuan PBK)</h3>
                 <p class="text-xs text-slate-500">Basis data objektif kehadiran, inovasi SS, gugus QCC, dan status sanksi untuk keperluan penilaian PBK oleh Kepala Cabang.</p>
@@ -923,9 +923,9 @@
         <!-- ======================================================== -->
         <!-- VIEW: MASTER KARYAWAN -->
         <!-- ======================================================== -->
-        <div id="view-master-karyawan" class="hidden space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-master-karyawan" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           <!-- Top Action Banner -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-3 sm:px-4 sm:py-3 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg border border-blue-100 flex-shrink-0">
                 <i class="fa-solid fa-user-group"></i>
@@ -985,7 +985,7 @@
           <!-- ======================================================== -->
           <div id="mk-insight-container">
           <!-- Section Header: Struktur Hirarki 3 Pilar DSO -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
             <div class="flex items-center gap-3.5">
               <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 text-lg flex-shrink-0">
                 <i class="fa-solid fa-users"></i>
@@ -1004,7 +1004,7 @@
           </div>
 
           <!-- Top 3 Pilar Cards (Grid 3 Cols) -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 mb-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3 mb-3">
             <!-- 1. Sales Team Card -->
             <div id="mk-pilar-card-sales" onclick="filterByPilar('Sales')" class="mk-pilar-card bg-white rounded-2xl p-4 border border-rose-100/90 shadow-card hover:shadow-md hover:border-rose-300 transition-all cursor-pointer relative group flex flex-col justify-between">
               <div>
@@ -1082,11 +1082,11 @@
           </div>
 
           <!-- Middle Section: 2 Columns (Left 7 / Right 5) -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 mb-3">
             <!-- LEFT COLUMN (7 Cols) -->
             <div class="lg:col-span-7 flex flex-col gap-3.5">
               <!-- Komposisi Fungsi Kerja Card -->
-              <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col justify-between">
+              <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card flex flex-col justify-between">
                 <div>
                   <h4 class="text-sm sm:text-base font-bold text-slate-800">Komposisi Fungsi Kerja</h4>
                   <p class="text-xs text-slate-400 font-medium mb-3">Persentase total karyawan berdasarkan fungsi utama</p>
@@ -1189,7 +1189,7 @@
             <!-- RIGHT COLUMN (5 Cols) -->
             <div class="lg:col-span-5 flex flex-col">
               <!-- Jabatan Terbanyak (Top 4) Card -->
-              <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card h-full flex flex-col justify-between">
+              <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card h-full flex flex-col justify-between">
                 <div>
                   <h4 class="text-sm sm:text-base font-bold text-slate-800">Jabatan Terbanyak (Top 4)</h4>
                   <p class="text-xs text-slate-400 font-medium mb-3">Berdasarkan jumlah karyawan</p>
@@ -1207,9 +1207,9 @@
           <!-- ======================================================== -->
           <!-- DATA KARYAWAN TABLE SECTION -->
           <!-- ======================================================== -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card">
             <!-- Header Bar Data Karyawan -->
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 mb-3 pb-2.5 border-b border-slate-100">
               <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm border border-rose-100/60 flex-shrink-0">
                   <i class="fa-solid fa-users"></i>
@@ -1281,9 +1281,9 @@
         <!-- ======================================================== -->
         <!-- VIEW: ABSENSI -->
         <!-- ======================================================== -->
-        <div id="view-absensi" class="hidden space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-absensi" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           <!-- Top Action Banner -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-3 sm:px-4 sm:py-3 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg border border-emerald-100 flex-shrink-0">
                 <i class="fa-solid fa-calendar-check"></i>
@@ -1414,7 +1414,7 @@
           </div> <!-- End abs-insight-container -->
 
           <!-- Table Container Absensi -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card">
             <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-3.5">
               <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
                 <!-- Search Input -->
@@ -1497,9 +1497,9 @@
         <!-- ======================================================== -->
         <!-- VIEW: SUMBANG SARAN (SS) -->
         <!-- ======================================================== -->
-        <div id="view-ss" class="hidden space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-ss" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           <!-- Top Action Banner -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-3 sm:px-4 sm:py-3 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg border border-amber-100 flex-shrink-0">
                 <i class="fa-solid fa-lightbulb"></i>
@@ -1531,11 +1531,11 @@
           </div>
 
           <!-- Cards Summary SS -->
-          <div id="ss-insight-container" class="space-y-4">
+          <div id="ss-insight-container" class="space-y-3">
           <!-- Cards Summary SS (Row 1: 2 Executive Performance Cards) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             <!-- 1. Total Usulan Ide SS -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col justify-between">
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Total Usulan Inovasi SS</span>
@@ -1559,7 +1559,7 @@
             </div>
 
             <!-- 2. Tingkat Partisipasi Staf -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col justify-between">
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Tingkat Partisipasi Staf</span>
@@ -1581,7 +1581,7 @@
           </div>
 
           <!-- Cards Summary SS (Row 2: Dedicated Interactive Status Reward Pipeline) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 mb-3.5">
               <div>
                 <div class="flex items-center gap-2">
@@ -1606,8 +1606,8 @@
           </div> <!-- End ss-insight-container -->
 
           <!-- Table Container SS -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card">
-            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card">
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 mb-3">
               <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
@@ -1649,9 +1649,9 @@
         <!-- ======================================================== -->
         <!-- VIEW: QUALITY CONTROL CIRCLE (QCC) -->
         <!-- ======================================================== -->
-        <div id="view-qcc" class="hidden space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-qcc" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           <!-- Top Action Banner -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-3 sm:px-4 sm:py-3 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg border border-purple-100 flex-shrink-0">
                 <i class="fa-solid fa-users-gear"></i>
@@ -1736,8 +1736,8 @@
           </div> <!-- End qcc-insight-container -->
 
           <!-- Table Container QCC -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card">
-            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card">
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 mb-3">
               <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 sm:top-2.5 text-slate-400 text-xs"></i>
@@ -1775,9 +1775,9 @@
         <!-- ======================================================== -->
         <!-- VIEW: DISIPLIN & SURAT PERINGATAN (SP) -->
         <!-- ======================================================== -->
-        <div id="view-sp" class="hidden space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-sp" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           <!-- Top Action Banner -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-3 sm:px-4 sm:py-3 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-lg border border-red-100 flex-shrink-0">
                 <i class="fa-solid fa-shield-halved"></i>
@@ -1860,8 +1860,8 @@
           </div> <!-- End sp-insight-container -->
 
           <!-- Table Container SP -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card">
-            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card">
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 mb-3">
               <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 sm:top-2.5 text-slate-400 text-xs"></i>
@@ -1906,9 +1906,9 @@
         <!-- ======================================================== -->
         <!-- VIEW: KNOWLEDGE MANAGEMENT (KM)                          -->
         <!-- ======================================================== -->
-        <div id="view-km" class="hidden space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-km" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           <!-- Top Action Banner -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-3 sm:px-4 sm:py-3 border border-slate-200/80 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 sm:gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-10 h-10 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg border border-cyan-100 flex-shrink-0">
                 <i class="fa-solid fa-book-bookmark"></i>
@@ -1989,8 +1989,8 @@
           </div> <!-- End km-insight-container -->
 
           <!-- Table Container KM -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-card">
-            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-card">
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 mb-3">
               <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 sm:top-2.5 text-slate-400 text-xs"></i>
@@ -2028,7 +2028,7 @@
           </div>
         </div>
 
-        <div id="view-laporan" class="hidden space-y-4 max-w-[1400px] mx-auto">
+        <div id="view-laporan" class="hidden space-y-2.5 sm:space-y-3 max-w-[1600px] mx-auto">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card">
             <div class="flex items-center gap-3.5 mb-4">
               <div class="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-lg border border-red-100 flex-shrink-0">
@@ -2145,7 +2145,7 @@
 
       </main>
 
-      <footer class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-center text-center text-[11px] text-slate-400">
+      <footer class="bg-white border-t border-slate-200 px-4 py-1.5 flex items-center justify-center text-center text-[11px] text-slate-400">
         <span>&copy; 2026 PT. Astra International Tbk - Daihatsu Sales Operation. All rights reserved.</span>
       </footer>
 
